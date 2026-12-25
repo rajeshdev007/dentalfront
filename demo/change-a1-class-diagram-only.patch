@@ -1,0 +1,13 @@
+diff --git a/blueprint/class-diagram/dentalfront.puml b/blueprint/class-diagram/dentalfront.puml
+index 75592eb..5b5615b 100644
+--- a/blueprint/class-diagram/dentalfront.puml
++++ b/blueprint/class-diagram/dentalfront.puml
+@@ -7,7 +7,7 @@ left to right direction
+ package patients {
+   interface PatientsApi <<openapi>>
+   interface PatientService {
+-    register(ctx: RequestContext, newPatient: NewPatient): Patient
++    register(ctx: RequestContext, newPatient: NewPatient, source: String): Patient
+   }
+   interface LocationRepository {
+     exists(ctx: RequestContext, locationId: UUID): boolean

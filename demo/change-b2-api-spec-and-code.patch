@@ -1,0 +1,33 @@
+diff --git a/blueprint/openapi/dentalfront.yaml b/blueprint/openapi/dentalfront.yaml
+index 69bbaba..9bc297c 100644
+--- a/blueprint/openapi/dentalfront.yaml
++++ b/blueprint/openapi/dentalfront.yaml
+@@ -62,13 +62,14 @@ components:
+       enum: [SELF_PAY, MEDI_CAL, OTHER_INSURANCE]
+     Patient:
+       type: object
+-      required: [id, name, birthDate, locationId, residentFrom]
++      required: [id, name, birthDate, locationId, residentFrom, payer]
+       properties:
+         id: { type: string, format: uuid }
+         name: { type: string }
+         birthDate: { type: string, format: date }
+         locationId: { type: string, format: uuid }
+         residentFrom: { type: string, format: date }
++        payer: { $ref: '#/components/schemas/Payer' }
+     Problem:
+       type: object
+       required: [code, message]
+diff --git a/src/main/java/com/dentalfront/patients/DefaultPatientService.java b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+index c7d467a..fba5316 100644
+--- a/src/main/java/com/dentalfront/patients/DefaultPatientService.java
++++ b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+@@ -38,7 +38,7 @@ public class DefaultPatientService implements PatientService {
+             patients.insertCoverage(ctx, patientId, p.getPayer(), p.getMemberId());
+             audit.record(ctx, "PATIENT_ADDED", patientId);
+             return new Patient().id(patientId).name(p.getName().strip()).birthDate(p.getBirthDate())
+-                    .locationId(p.getLocationId()).residentFrom(p.getResidentFrom());
++                    .locationId(p.getLocationId()).residentFrom(p.getResidentFrom()).payer(p.getPayer());
+         });
+     }
+ }

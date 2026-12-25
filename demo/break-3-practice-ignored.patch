@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/dentalfront/patients/JdbiLocationRepository.java b/src/main/java/com/dentalfront/patients/JdbiLocationRepository.java
+index 5e78cf4..f75c080 100644
+--- a/src/main/java/com/dentalfront/patients/JdbiLocationRepository.java
++++ b/src/main/java/com/dentalfront/patients/JdbiLocationRepository.java
+@@ -14,7 +14,7 @@ public class JdbiLocationRepository implements LocationRepository {
+     @Override
+     public boolean exists(RequestContext ctx, UUID locationId) {
+         return jdbi.withHandle(h -> h
+-                .select("SELECT COUNT(*) FROM location WHERE practice_id = ? AND id = ?", ctx.practiceId(), locationId)
++                .select("SELECT COUNT(*) FROM location WHERE id = ?", locationId)
+                 .mapTo(Integer.class).one()) > 0;
+     }
+ }

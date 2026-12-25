@@ -1,0 +1,130 @@
+package com.dentalfront.blueprint;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import java.io.IOException;
+import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+/** Checks that the use cases, the API spec and the class diagram agree with each other, and the classes with them. */
+class BlueprintAgreesTest {
+    static final Path USE_CASES = Path.of("blueprint/use-cases");
+    static final Path API = Path.of("blueprint/openapi/dentalfront.yaml");
+    static final Path CLASSES = Path.of("blueprint/class-diagram/dentalfront.puml");
+
+    private final ClassDiagram classes = new ClassDiagram(CLASSES);
+    private final JsonNode api = new ObjectMapper(new YAMLFactory()).readTree(API.toFile());
+
+    BlueprintAgreesTest() throws IOException {
+    }
+
+    @Test
+    void everyEndpointHasAUseCase() throws IOException {
+        Set<String> spec = new TreeSet<>();
+        api.path("paths").fields().forEachRemaining(path -> path.getValue().fieldNames()
+                .forEachRemaining(method -> spec.add(method.toUpperCase() + " " + path.getKey())));
+        Set<String> drawn = new TreeSet<>();
+        UseCase.readAll(USE_CASES).forEach(u -> drawn.addAll(u.requests));
+        assertEquals(spec, drawn, "Endpoints in the API spec, then in the sequence diagrams");
+    }
+
+    @Test
+    void everyRequestFieldIsInAScenario() throws IOException {
+        String scenarios = UseCase.readAll(USE_CASES).stream().flatMap(u -> u.scenarios.values().stream())
+                .flatMap(java.util.List::stream).collect(Collectors.joining("\n"));
+        Set<String> missing = new TreeSet<>();
+        for (JsonNode ref : api.findValues("requestBody")) {
+            String schema = ref.at("/content/application~1json/schema/$ref").asText();
+            api.at(schema.substring(1)).path("properties").fieldNames().forEachRemaining(field -> {
+                boolean byName = scenarios.contains("`" + field + "`");
+                if (!byName && !field.equals("locationId")) { // locationId is written as the place's name
+                    missing.add(field);
+                }
+            });
+        }
+        assertEquals(Set.of(), missing, "Request fields that no scenario mentions");
+    }
+
+    @Test
+    void everyCallIsInTheClassDiagram() throws IOException {
+        Set<String> methods = new TreeSet<>();
+        classes.types.values().forEach(t -> t.methods().forEach(m -> methods.add(t.name() + "." + m.name() + "("
+                + m.params().stream().map(ClassDiagram.Param::name).collect(Collectors.joining(", ")) + ")")));
+        for (UseCase useCase : UseCase.readAll(USE_CASES)) {
+            Set<String> unknown = new TreeSet<>(useCase.calls);
+            unknown.removeAll(methods);
+            assertEquals(Set.of(), unknown, "Calls in " + useCase.name + " that the class diagram does not have");
+        }
+    }
+
+    @Test
+    void everyImplementationIsAsDrawn() throws ClassNotFoundException {
+        for (ClassDiagram.Type type : classes.types.values()) {
+            if (!type.kind().equals("class") || type.mark() != null) {
+                continue;
+            }
+            Class<?> java = Class.forName(type.javaName());
+            String implemented = classes.implementations.get(type.name());
+            assertEquals(Set.of(implemented), Arrays.stream(java.getInterfaces()).map(Class::getSimpleName)
+                    .collect(Collectors.toSet()), "What " + type.name() + " implements");
+            Set<String> allowed = Arrays.stream(java.getInterfaces()[0].getMethods()).map(m -> m.getName())
+                    .collect(Collectors.toSet());
+            assertEquals(Set.of(), Arrays.stream(java.getDeclaredMethods()).filter(m -> Modifier.isPublic(m.getModifiers()))
+                    .map(m -> m.getName()).filter(m -> !allowed.contains(m)).collect(Collectors.toSet()),
+                    "Public methods of " + type.name() + " that its interface does not have");
+            Set<String> used = Arrays.stream(java.getConstructors()[0].getParameterTypes())
+                    .filter(p -> classes.types.containsKey(p.getSimpleName()))
+                    .map(Class::getSimpleName).collect(Collectors.toCollection(TreeSet::new));
+            assertEquals(classes.uses.getOrDefault(type.name(), new TreeSet<>()), used, "What " + type.name() + " uses");
+        }
+        classes.types.values().stream().filter(t -> t.kind().equals("interface")).forEach(t ->
+                assertTrue(classes.implementations.containsValue(t.name()), t.name() + " has no implementation in the diagram"));
+    }
+
+    /** platform is left out: it also holds plumbing, such as error mapping, that no use case names. */
+    @Test
+    void noClassIsMissingFromTheDiagram() throws IOException {
+        Set<String> undrawn = new TreeSet<>();
+        for (String module : classes.types.values().stream().map(ClassDiagram.Type::module).collect(Collectors.toSet())) {
+            Path folder = Path.of("src/main/java/com/dentalfront", module);
+            if (module.equals("platform") || !Files.exists(folder)) {
+                continue;
+            }
+            try (var files = Files.walk(folder)) {
+                files.map(f -> f.getFileName().toString()).filter(f -> f.endsWith(".java"))
+                        .map(f -> f.replace(".java", "")).filter(f -> !classes.types.containsKey(f)).forEach(undrawn::add);
+            }
+        }
+        assertEquals(Set.of(), undrawn, "Classes that the class diagram does not have");
+    }
+
+    /** A text search, so it proves the filter is present in each statement, not that it is right. */
+    @Test
+    void everyDatabaseStatementNamesThePractice() throws IOException {
+        Set<String> unsafe = new TreeSet<>();
+        try (var files = Files.walk(Path.of("src/main/java"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                Matcher sql = Pattern.compile("\"(?:SELECT|INSERT|UPDATE|DELETE) (?:[^\"]|\"\\s*\\+\\s*\")*\"")
+                        .matcher(Files.readString(file));
+                while (sql.find()) {
+                    if (!sql.group().contains("practice_id")) {
+                        unsafe.add(file.getFileName() + ": " + sql.group());
+                    }
+                }
+            }
+        }
+        assertEquals(Set.of(), unsafe, "Database statements without practice_id");
+    }
+}

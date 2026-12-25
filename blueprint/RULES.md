@@ -1,0 +1,52 @@
+# Rules for turning the blueprint into code
+
+Edit this file to change how code is written. Rules marked **build** fail the build when broken. Rules marked **review** depend on whoever writes or reviews the code. To make a review rule stricter, ask for a build check for it.
+
+## What decides what
+
+| Question | Decided by |
+| --- | --- |
+| What must happen, and what is an error | The rules and scenarios in `use-cases/` |
+| Which calls happen, and in what order | The sequence diagram in the same use case |
+| Endpoints, data fields and error answers | `openapi/dentalfront.yaml` |
+| Interfaces, implementations and what each one uses | `class-diagram/dentalfront.puml` |
+| Anything none of them says | Nobody yet: ask, then add the answer to the blueprint |
+
+## Changing something
+
+1. **Blueprint first.** Change the blueprint, get it approved, then change the code. (review)
+2. **No guessing.** If the blueprint is silent or contradicts itself, stop and ask. Do not fill the gap in code. (review)
+3. **Smallest change.** Touch only the code that the blueprint change needs. Do not rewrite or reformat the rest. (review)
+4. **Never weaken a check.** Do not edit a scenario, a diagram or `src/test` to make failing code pass. (review)
+5. **Done means built.** Finish only when `mvn verify` passes. (review)
+
+## Use cases
+
+6. One file per use case: a Description with rules and scenarios, then a Sequence diagram. (build)
+7. Every rule has at least one scenario. (build)
+8. Every request field appears in a scenario. (build)
+9. Every route through the diagram has a scenario that follows it. (build)
+10. A scenario sentence that no test step understands is an error. Reuse existing sentences before adding a new one. (build, review)
+
+## Generated code
+
+11. Never edit or copy generated code. It is written to `target/` on every build. (review)
+12. Never write an interface by hand. Add it to the API spec or the class diagram. (build, except in `platform`)
+13. Generator and library versions stay pinned in `pom.xml`. (review)
+
+## Implementations
+
+14. Each interface has one implementation, as drawn. `Default…` for services, `Jdbi…` for the database, `…Resource` for endpoints. (build, names by review)
+15. The constructor takes exactly the interfaces drawn as arrows, in the order drawn. (build, order by review)
+16. No public method beyond those of the interface. (build)
+17. Calls follow the sequence diagram exactly: same calls, same order, none extra. (build)
+18. A resource only passes the request to its service. It holds no logic. (review)
+19. A refusal is a `ProblemException` with the status and code in the diagram. (build)
+20. Everything a use case saves is in one transaction, with the audit entry last. (build, when drawn that way)
+21. Every database statement names `practice_id`, taken from `ctx` and never from the request. (build for the first part)
+22. No patient details in logs, error messages or web addresses. (review)
+23. No new library without approval. (review)
+
+## What stays free
+
+Private helper names, wording of messages and SQL layout may differ between two runs. The behavior above may not.

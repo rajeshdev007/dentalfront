@@ -1,0 +1,36 @@
+' Shared look for every diagram. Colours show the kind of class, boxes show the module.
+hide stereotype
+hide footbox
+skinparam defaultFontName Inter
+skinparam defaultFontSize 15
+skinparam titleFontSize 20
+skinparam backgroundColor #FFFFFF
+skinparam maxMessageSize 190
+skinparam wrapWidth 330
+skinparam sequenceMessageAlign left
+skinparam SequenceBoxBackgroundColor #F6F7F9
+skinparam SequenceBoxBorderColor #C9CED6
+skinparam ArrowColor #30363D
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #59636E
+skinparam NoteBackgroundColor #FFF9DB
+skinparam NoteBorderColor #D9C36A
+skinparam SequenceGroupBackgroundColor #E7EBF0
+skinparam SequenceReferenceBackgroundColor #FFFFFF
+skinparam SequenceReferenceHeaderBackgroundColor #E7EBF0
+skinparam participant {
+  BackgroundColor<<web>> #FFFFFF
+  BackgroundColor<<resource>> #D6E8FF
+  BackgroundColor<<service>> #D9F2E0
+  BackgroundColor<<api>> #EADCFB
+  BackgroundColor<<store>> #FFE3C7
+}
+skinparam interface {
+  BackgroundColor #EADCFB
+  BackgroundColor<<openapi>> #D6E8FF
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #59636E
+  BackgroundColor<<record>> #F6F7F9
+}

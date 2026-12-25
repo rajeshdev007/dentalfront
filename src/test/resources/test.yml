@@ -1,0 +1,10 @@
+server:
+  registerDefaultExceptionMappers: false
+  applicationConnectors: [{ type: http, port: 0 }]
+  adminConnectors: [{ type: http, port: 0 }]
+  requestLog: { appenders: [] }
+logging: { level: WARN }
+database:
+  driverClass: org.h2.Driver
+  url: jdbc:h2:mem:trial;DB_CLOSE_DELAY=-1
+  user: sa

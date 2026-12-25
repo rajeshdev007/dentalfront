@@ -1,0 +1,16 @@
+diff --git a/src/main/java/com/dentalfront/patients/DefaultPatientService.java b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+index c7d467a..e53e57f 100644
+--- a/src/main/java/com/dentalfront/patients/DefaultPatientService.java
++++ b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+@@ -33,10 +33,10 @@ public class DefaultPatientService implements PatientService {
+         }
+         UUID patientId = UUID.randomUUID();
+         return transactions.inOne(() -> {
++            audit.record(ctx, "PATIENT_ADDED", patientId);
+             patients.insert(ctx, patientId, p);
+             patients.insertResidency(ctx, patientId, p.getLocationId(), p.getResidentFrom());
+             patients.insertCoverage(ctx, patientId, p.getPayer(), p.getMemberId());
+-            audit.record(ctx, "PATIENT_ADDED", patientId);
+             return new Patient().id(patientId).name(p.getName().strip()).birthDate(p.getBirthDate())
+                     .locationId(p.getLocationId()).residentFrom(p.getResidentFrom());
+         });

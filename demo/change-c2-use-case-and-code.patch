@@ -1,0 +1,60 @@
+diff --git a/blueprint/use-cases/add-nursing-home-resident.md b/blueprint/use-cases/add-nursing-home-resident.md
+index c9147df..e869449 100644
+--- a/blueprint/use-cases/add-nursing-home-resident.md
++++ b/blueprint/use-cases/add-nursing-home-resident.md
+@@ -22,6 +22,14 @@ The hygienist or assistant adds a resident of a nursing home as a patient of the
+   - THEN the answer is 422 INVALID_REQUEST
+   - AND the practice has 0 patients
+ 
++### Rule: Medi-Cal residents need a member number
++
++- **Scenario: Medi-Cal without a member number**
++  - GIVEN a nursing home "Sunrise Care"
++  - WHEN the user adds a resident of "Sunrise Care" with `name` "Ana Test", `birthDate` "1941-03-02", `residentFrom` "2026-01-05", `payer` "MEDI_CAL"
++  - THEN the answer is 422 MEMBER_NUMBER_MISSING
++  - AND the practice has 0 patients
++
+ ### Rule: Practices stay separate
+ 
+ Another practice's location gets the same answer as one that does not exist.
+@@ -90,6 +98,10 @@ alt a required field is missing
+   WebApp --> User : shows what to fix
+ else complete
+   PatientResource -> PatientService : register(ctx, newPatient)
++  alt Medi-Cal without a member number
++    PatientResource --> WebApp : 422 MEMBER_NUMBER_MISSING
++    WebApp --> User : asks for the member number
++  else payer details complete
+   PatientService -> LocationRepository : exists(ctx, locationId)
+   LocationRepository --> PatientService : yes or no
+   alt location not found in this practice
+@@ -113,6 +125,7 @@ else complete
+       WebApp --> User : the new patient's page
+     end
+   end
++  end
+ end
+ @enduml
+ ```
+diff --git a/src/main/java/com/dentalfront/patients/DefaultPatientService.java b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+index c7d467a..21e5638 100644
+--- a/src/main/java/com/dentalfront/patients/DefaultPatientService.java
++++ b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+@@ -3,6 +3,7 @@ package com.dentalfront.patients;
+ import com.dentalfront.audit.AuditLog;
+ import com.dentalfront.generated.model.NewPatient;
+ import com.dentalfront.generated.model.Patient;
++import com.dentalfront.generated.model.Payer;
+ import com.dentalfront.platform.ProblemException;
+ import com.dentalfront.platform.RequestContext;
+ import com.dentalfront.platform.Transactions;
+@@ -25,6 +26,9 @@ public class DefaultPatientService implements PatientService {
+ 
+     @Override
+     public Patient register(RequestContext ctx, NewPatient p) {
++        if (p.getPayer() == Payer.MEDI_CAL && (p.getMemberId() == null || p.getMemberId().isBlank())) {
++            throw new ProblemException(422, "MEMBER_NUMBER_MISSING", "Enter the Medi-Cal member number");
++        }
+         if (!locations.exists(ctx, p.getLocationId())) {
+             throw new ProblemException(422, "INVALID_PATIENT", "Choose a nursing home from the list");
+         }

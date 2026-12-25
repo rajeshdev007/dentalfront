@@ -1,0 +1,12 @@
+diff --git a/src/main/java/com/dentalfront/patients/DefaultPatientService.java b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+index c7d467a..be2ea6b 100644
+--- a/src/main/java/com/dentalfront/patients/DefaultPatientService.java
++++ b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+@@ -32,6 +32,7 @@ public class DefaultPatientService implements PatientService {
+             throw new ProblemException(409, "POSSIBLE_DUPLICATE", "A patient with this name and birth date exists");
+         }
+         UUID patientId = UUID.randomUUID();
++        org.slf4j.LoggerFactory.getLogger(getClass()).info("Adding {}", p.getName());
+         return transactions.inOne(() -> {
+             patients.insert(ctx, patientId, p);
+             patients.insertResidency(ctx, patientId, p.getLocationId(), p.getResidentFrom());

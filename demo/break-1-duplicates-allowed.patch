@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/dentalfront/patients/DefaultPatientService.java b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+index c7d467a..767e026 100644
+--- a/src/main/java/com/dentalfront/patients/DefaultPatientService.java
++++ b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+@@ -28,7 +28,7 @@ public class DefaultPatientService implements PatientService {
+         if (!locations.exists(ctx, p.getLocationId())) {
+             throw new ProblemException(422, "INVALID_PATIENT", "Choose a nursing home from the list");
+         }
+-        if (patients.hasLookalike(ctx, p.getName(), p.getBirthDate()) && !Boolean.TRUE.equals(p.getConfirmedNew())) {
++        if (patients.hasLookalike(ctx, p.getName(), p.getBirthDate()) && false) {
+             throw new ProblemException(409, "POSSIBLE_DUPLICATE", "A patient with this name and birth date exists");
+         }
+         UUID patientId = UUID.randomUUID();
