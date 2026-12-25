@@ -30,9 +30,9 @@ public class JdbiPatientRepository implements PatientRepository {
     }
 
     @Override
-    public void insertResidency(RequestContext ctx, UUID patientId, UUID locationId, LocalDate from) {
+    public void insertPatientLocation(RequestContext ctx, UUID patientId, UUID locationId, LocalDate from) {
         jdbi.useHandle(h -> h.execute(
-                "INSERT INTO residency (practice_id, patient_id, location_id, from_date) VALUES (?, ?, ?, ?)",
+                "INSERT INTO patient_location (practice_id, patient_id, location_id, from_date) VALUES (?, ?, ?, ?)",
                 ctx.practiceId(), patientId, locationId, from));
     }
 

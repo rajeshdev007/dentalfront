@@ -6,14 +6,14 @@ index 69bbaba..9bc297c 100644
        enum: [SELF_PAY, MEDI_CAL, OTHER_INSURANCE]
      Patient:
        type: object
--      required: [id, name, birthDate, locationId, residentFrom]
-+      required: [id, name, birthDate, locationId, residentFrom, payer]
+-      required: [id, name, birthDate, locationId, movedInOn]
++      required: [id, name, birthDate, locationId, movedInOn, payer]
        properties:
          id: { type: string, format: uuid }
          name: { type: string }
          birthDate: { type: string, format: date }
          locationId: { type: string, format: uuid }
-         residentFrom: { type: string, format: date }
+         movedInOn: { type: string, format: date }
 +        payer: { $ref: '#/components/schemas/Payer' }
      Problem:
        type: object
@@ -26,8 +26,8 @@ index c7d467a..fba5316 100644
              patients.insertCoverage(ctx, patientId, p.getPayer(), p.getMemberId());
              audit.record(ctx, "PATIENT_ADDED", patientId);
              return new Patient().id(patientId).name(p.getName().strip()).birthDate(p.getBirthDate())
--                    .locationId(p.getLocationId()).residentFrom(p.getResidentFrom());
-+                    .locationId(p.getLocationId()).residentFrom(p.getResidentFrom()).payer(p.getPayer());
+-                    .locationId(p.getLocationId()).movedInOn(p.getMovedInOn());
++                    .locationId(p.getLocationId()).movedInOn(p.getMovedInOn()).payer(p.getPayer());
          });
      }
  }

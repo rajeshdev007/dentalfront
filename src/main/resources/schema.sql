@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS patient (
   first_service_date DATE,
   PRIMARY KEY (practice_id, id)
 );
-CREATE TABLE IF NOT EXISTS residency (
+CREATE TABLE IF NOT EXISTS patient_location (
   practice_id UUID NOT NULL,
   patient_id UUID NOT NULL,
   location_id UUID NOT NULL,

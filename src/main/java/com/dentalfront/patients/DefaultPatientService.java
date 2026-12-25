@@ -8,7 +8,7 @@ import com.dentalfront.platform.RequestContext;
 import com.dentalfront.platform.Transactions;
 import java.util.UUID;
 
-/** Follows blueprint/use-cases/add-nursing-home-resident.md. */
+/** Follows blueprint/use-cases/add-patient.md. */
 public class DefaultPatientService implements PatientService {
     private final LocationRepository locations;
     private final PatientRepository patients;
@@ -34,11 +34,11 @@ public class DefaultPatientService implements PatientService {
         UUID patientId = UUID.randomUUID();
         return transactions.inOne(() -> {
             patients.insert(ctx, patientId, p);
-            patients.insertResidency(ctx, patientId, p.getLocationId(), p.getResidentFrom());
+            patients.insertPatientLocation(ctx, patientId, p.getLocationId(), p.getMovedInOn());
             patients.insertCoverage(ctx, patientId, p.getPayer(), p.getMemberId());
             audit.record(ctx, "PATIENT_ADDED", patientId);
             return new Patient().id(patientId).name(p.getName().strip()).birthDate(p.getBirthDate())
-                    .locationId(p.getLocationId()).residentFrom(p.getResidentFrom());
+                    .locationId(p.getLocationId()).movedInOn(p.getMovedInOn());
         });
     }
 }

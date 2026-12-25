@@ -1,24 +1,24 @@
-# Add a nursing home resident
+# Add a patient
 
 ## Description
 
-The hygienist or assistant adds a resident of a nursing home as a patient of the practice, so the resident can be picked for a visit. The app keeps the nursing home, the date they moved in and who pays. It must not create duplicates or mix the records of different practices.
+The hygienist or assistant adds a patient who lives in a nursing home, so the patient can be picked for a visit. The app keeps the nursing home, the date they moved in and who pays. It must not create duplicates or mix the records of different practices.
 
 **Who:** any signed-in user of the practice
-**Starts when:** the user fills in the "New resident" screen
-**Ends when:** the resident is on the nursing home's list, or the user is told what to fix
+**Starts when:** the user fills in the "New patient" screen
+**Ends when:** the patient is on the nursing home's list, or the user is told what to fix
 
 ### Rule: Every detail is saved
 
-- **Scenario: Resident is added**
+- **Scenario: Patient is added**
   - GIVEN a nursing home "Sunrise Care"
-  - WHEN the user adds a resident of "Sunrise Care" with `name` "Ana Test", `birthDate` "1941-03-02", `residentFrom` "2026-01-05", `firstServiceDate` "2025-06-01", `payer` "MEDI_CAL", `memberId` "TEST-123"
+  - WHEN the user adds a patient at "Sunrise Care" with `name` "Ana Test", `birthDate` "1941-03-02", `movedInOn` "2026-01-05", `firstServiceDate` "2025-06-01", `payer` "MEDI_CAL", `memberId` "TEST-123"
   - THEN the answer is 201 CREATED
-  - AND the saved resident of "Sunrise Care" has `name` "Ana Test", `birthDate` "1941-03-02", `residentFrom` "2026-01-05", `firstServiceDate` "2025-06-01", `payer` "MEDI_CAL", `memberId` "TEST-123"
+  - AND the saved patient at "Sunrise Care" has `name` "Ana Test", `birthDate` "1941-03-02", `movedInOn` "2026-01-05", `firstServiceDate` "2025-06-01", `payer` "MEDI_CAL", `memberId` "TEST-123"
   - AND the audit log has 1 "PATIENT_ADDED" entry
 - **Scenario: A required field is missing**
   - GIVEN a nursing home "Sunrise Care"
-  - WHEN the user adds a resident of "Sunrise Care" with `name` "Ana Test", `residentFrom` "2026-01-05", `payer` "SELF_PAY"
+  - WHEN the user adds a patient at "Sunrise Care" with `name` "Ana Test", `movedInOn` "2026-01-05", `payer` "SELF_PAY"
   - THEN the answer is 422 INVALID_REQUEST
   - AND the practice has 0 patients
 
@@ -49,7 +49,7 @@ The same name and birth date in the practice is a possible duplicate, whatever t
 - **Scenario: User confirms it is a different person**
   - GIVEN a nursing home "Sunrise Care"
   - AND a patient "Ana Test" born "1941-03-02" at "Sunrise Care"
-  - WHEN the user adds a resident of "Sunrise Care" with `name` "Ana Test", `birthDate` "1941-03-02", `residentFrom` "2026-01-05", `payer` "SELF_PAY", `confirmedNew` "true"
+  - WHEN the user adds a patient at "Sunrise Care" with `name` "Ana Test", `birthDate` "1941-03-02", `movedInOn` "2026-01-05", `payer` "SELF_PAY", `confirmedNew` "true"
   - THEN the answer is 201 CREATED
   - AND the practice has 2 patients
 
@@ -64,12 +64,12 @@ The same name and birth date in the practice is a possible duplicate, whatever t
 
 ## Sequence diagram
 
-![Add a nursing home resident](../pictures/add-nursing-home-resident.png)
+![Add a patient](../pictures/add-patient.png)
 
 ```plantuml
-@startuml add-nursing-home-resident
+@startuml add-patient
 !include ../_style.puml
-title Add a nursing home resident
+title Add a patient
 
 actor User
 participant "Web app" as WebApp <<web>>
@@ -83,7 +83,7 @@ box "audit"
 participant "Audit\nLog" as AuditLog <<api>>
 end box
 
-User -> WebApp : enters the resident's details, nursing home and who pays
+User -> WebApp : enters the patient's details, nursing home and who pays
 WebApp -> PatientResource : POST /v1/patients
 alt a required field is missing
   PatientResource --> WebApp : 422 INVALID_REQUEST
@@ -104,7 +104,7 @@ else complete
     else new patient
       group one transaction
         PatientService -> PatientRepository : insert(ctx, patientId, newPatient)
-        PatientService -> PatientRepository : insertResidency(ctx, patientId, locationId, from)
+        PatientService -> PatientRepository : insertPatientLocation(ctx, patientId, locationId, from)
         PatientService -> PatientRepository : insertCoverage(ctx, patientId, payer, memberId)
         PatientService -> AuditLog : record(ctx, event, subjectId)
       end

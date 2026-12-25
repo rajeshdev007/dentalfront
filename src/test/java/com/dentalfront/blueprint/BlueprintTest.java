@@ -54,15 +54,15 @@ class BlueprintTest {
         step("a nursing home \"(.+)\"", w -> addLocation(App.TRIAL_PRACTICE, w.group(1)));
         step("another practice's nursing home \"(.+)\"", w -> addLocation(UUID.randomUUID(), w.group(1)));
         step("a patient \"(.+)\" born \"(.+)\" at \"(.+)\"", w -> {
-            post(resident(w.group(1), w.group(2), locations.get(w.group(3))));
+            post(patientAt(w.group(1), w.group(2), locations.get(w.group(3))));
             assertEquals(201, answer.statusCode());
         });
         step("the audit log is failing", w -> Recorder.auditFails = true);
         step("the user adds \"(.+)\" born \"(.+)\" at \"(.+)\"",
-                w -> post(resident(w.group(1), w.group(2), locations.get(w.group(3)))));
+                w -> post(patientAt(w.group(1), w.group(2), locations.get(w.group(3)))));
         step("the user adds \"(.+)\" born \"(.+)\" at an unknown location",
-                w -> post(resident(w.group(1), w.group(2), UUID.randomUUID())));
-        step("the user adds a resident of \"([^\"]+)\" with (`.+)", w -> {
+                w -> post(patientAt(w.group(1), w.group(2), UUID.randomUUID())));
+        step("the user adds a patient at \"([^\"]+)\" with (`.+)", w -> {
             Map<String, Object> body = new HashMap<>(details(w.group(2)));
             body.put("locationId", locations.get(w.group(1)));
             post(body);
@@ -70,7 +70,7 @@ class BlueprintTest {
         step("the answer is (\\d+ [A-Z_]+)", w -> assertEquals(w.group(1), answer.statusCode() + " " + code));
         step("the practice has (\\d+) patients?",
                 w -> assertEquals(Integer.parseInt(w.group(1)), count("SELECT COUNT(*) FROM patient WHERE practice_id = ?", App.TRIAL_PRACTICE)));
-        step("the saved resident of \"([^\"]+)\" has (`.+)", w -> {
+        step("the saved patient at \"([^\"]+)\" has (`.+)", w -> {
             Map<String, String> expected = details(w.group(2));
             Map<String, String> saved = saved(locations.get(w.group(1)));
             saved.keySet().retainAll(expected.keySet());
@@ -143,7 +143,7 @@ class BlueprintTest {
         locations.clear();
         answer = null;
         code = null;
-        jdbi.useHandle(h -> List.of("audit_entry", "coverage", "residency", "patient", "location")
+        jdbi.useHandle(h -> List.of("audit_entry", "coverage", "patient_location", "patient", "location")
                 .forEach(table -> h.execute("DELETE FROM " + table)));
     }
 
@@ -153,12 +153,12 @@ class BlueprintTest {
         jdbi.useHandle(h -> h.execute("INSERT INTO location (practice_id, id, kind, name) VALUES (?, ?, 'NURSING_HOME', ?)", practice, id, name));
     }
 
-    private static Map<String, Object> resident(String name, String birthDate, UUID locationId) {
+    private static Map<String, Object> patientAt(String name, String birthDate, UUID locationId) {
         Map<String, Object> p = new HashMap<>();
         p.put("name", name);
         p.put("birthDate", birthDate);
         p.put("locationId", locationId);
-        p.put("residentFrom", "2026-01-05");
+        p.put("movedInOn", "2026-01-05");
         p.put("payer", "SELF_PAY");
         return p;
     }
@@ -190,13 +190,13 @@ class BlueprintTest {
     private Map<String, String> saved(UUID locationId) {
         Map<String, String> saved = new HashMap<>();
         jdbi.useHandle(h -> h.select("SELECT p.name, p.birth_date, p.first_service_date, r.from_date, c.payer, c.member_id"
-                        + " FROM patient p JOIN residency r ON r.patient_id = p.id JOIN coverage c ON c.patient_id = p.id"
+                        + " FROM patient p JOIN patient_location r ON r.patient_id = p.id JOIN coverage c ON c.patient_id = p.id"
                         + " WHERE r.location_id = ?", locationId)
                 .map((row, ctx) -> {
                     saved.put("name", row.getString("name"));
                     saved.put("birthDate", row.getString("birth_date"));
                     saved.put("firstServiceDate", row.getString("first_service_date"));
-                    saved.put("residentFrom", row.getString("from_date"));
+                    saved.put("movedInOn", row.getString("from_date"));
                     saved.put("payer", row.getString("payer"));
                     saved.put("memberId", row.getString("member_id"));
                     return saved;

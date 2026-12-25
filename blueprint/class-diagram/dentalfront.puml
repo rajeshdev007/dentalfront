@@ -15,7 +15,7 @@ package patients {
   interface PatientRepository {
     hasLookalike(ctx: RequestContext, name: String, birthDate: LocalDate): boolean
     insert(ctx: RequestContext, patientId: UUID, newPatient: NewPatient): void
-    insertResidency(ctx: RequestContext, patientId: UUID, locationId: UUID, from: LocalDate): void
+    insertPatientLocation(ctx: RequestContext, patientId: UUID, locationId: UUID, from: LocalDate): void
     insertCoverage(ctx: RequestContext, patientId: UUID, payer: Payer, memberId: String): void
   }
   class PatientResource

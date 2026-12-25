@@ -9,4 +9,4 @@ index c7d467a..be2ea6b 100644
 +        org.slf4j.LoggerFactory.getLogger(getClass()).info("Adding {}", p.getName());
          return transactions.inOne(() -> {
              patients.insert(ctx, patientId, p);
-             patients.insertResidency(ctx, patientId, p.getLocationId(), p.getResidentFrom());
+             patients.insertPatientLocation(ctx, patientId, p.getLocationId(), p.getMovedInOn());

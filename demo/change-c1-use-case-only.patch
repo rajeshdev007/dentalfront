@@ -1,16 +1,16 @@
-diff --git a/blueprint/use-cases/add-nursing-home-resident.md b/blueprint/use-cases/add-nursing-home-resident.md
+diff --git a/blueprint/use-cases/add-patient.md b/blueprint/use-cases/add-patient.md
 index c9147df..e869449 100644
---- a/blueprint/use-cases/add-nursing-home-resident.md
-+++ b/blueprint/use-cases/add-nursing-home-resident.md
-@@ -22,6 +22,14 @@ The hygienist or assistant adds a resident of a nursing home as a patient of the
+--- a/blueprint/use-cases/add-patient.md
++++ b/blueprint/use-cases/add-patient.md
+@@ -22,6 +22,14 @@ The hygienist or assistant adds a patient who lives in a nursing home, so the pati
    - THEN the answer is 422 INVALID_REQUEST
    - AND the practice has 0 patients
  
-+### Rule: Medi-Cal residents need a member number
++### Rule: Medi-Cal patients need a member number
 +
 +- **Scenario: Medi-Cal without a member number**
 +  - GIVEN a nursing home "Sunrise Care"
-+  - WHEN the user adds a resident of "Sunrise Care" with `name` "Ana Test", `birthDate` "1941-03-02", `residentFrom` "2026-01-05", `payer` "MEDI_CAL"
++  - WHEN the user adds a patient at "Sunrise Care" with `name` "Ana Test", `birthDate` "1941-03-02", `movedInOn` "2026-01-05", `payer` "MEDI_CAL"
 +  - THEN the answer is 422 MEMBER_NUMBER_MISSING
 +  - AND the practice has 0 patients
 +

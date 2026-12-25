@@ -8,7 +8,7 @@ paths:
     post:
       tags: [Patients]
       operationId: addPatient
-      summary: Add a resident of a nursing home
+      summary: Add a patient who lives in a nursing home
       requestBody:
         required: true
         content:
@@ -44,12 +44,12 @@ components:
   schemas:
     NewPatient:
       type: object
-      required: [name, birthDate, locationId, residentFrom, payer]
+      required: [name, birthDate, locationId, movedInOn, payer]
       properties:
         name: { type: string, minLength: 1, maxLength: 200 }
         birthDate: { type: string, format: date }
         locationId: { type: string, format: uuid }
-        residentFrom: { type: string, format: date }
+        movedInOn: { type: string, format: date }
         firstServiceDate: { type: string, format: date }
         payer: { $ref: '#/components/schemas/Payer' }
         memberId: { type: string, maxLength: 50 }
@@ -62,13 +62,13 @@ components:
       enum: [SELF_PAY, MEDI_CAL, OTHER_INSURANCE]
     Patient:
       type: object
-      required: [id, name, birthDate, locationId, residentFrom]
+      required: [id, name, birthDate, locationId, movedInOn]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
         birthDate: { type: string, format: date }
         locationId: { type: string, format: uuid }
-        residentFrom: { type: string, format: date }
+        movedInOn: { type: string, format: date }
     Problem:
       type: object
       required: [code, message]
