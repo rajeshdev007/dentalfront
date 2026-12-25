@@ -1,0 +1,19 @@
+@startuml classes-platform
+!include ../_style.puml
+!pragma layout smetana
+title Shared parts
+left to right direction
+
+package platform {
+  interface Transactions {
+    <T> inOne(work: Supplier<T>): T
+  }
+  class JdbiTransactions
+  class RequestContext <<record>> {
+    userId: UUID
+    practiceId: UUID
+  }
+}
+
+Transactions <|.. JdbiTransactions
+@enduml

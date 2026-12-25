@@ -1,0 +1,15 @@
+@startuml classes-audit
+!include ../_style.puml
+!pragma layout smetana
+title Audit log
+left to right direction
+
+package audit {
+  interface AuditLog {
+    record(ctx: RequestContext, event: String, subjectId: UUID): void
+  }
+  class JdbiAuditLog
+}
+
+AuditLog <|.. JdbiAuditLog
+@enduml

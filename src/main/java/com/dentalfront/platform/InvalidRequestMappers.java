@@ -1,5 +1,6 @@
 package com.dentalfront.platform;
 
+import com.dentalfront.generated.model.ErrorCodeDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.dropwizard.jersey.validation.JerseyViolationException;
 import jakarta.ws.rs.core.Response;
@@ -25,6 +26,6 @@ public final class InvalidRequestMappers {
     }
 
     private static Response invalid() {
-        return ProblemMapper.problem(422, "INVALID_REQUEST", "A required field is missing or not valid");
+        return ProblemMapper.problem(422, ErrorCodeDto.INVALID_REQUEST, "A required field is missing or not valid");
     }
 }

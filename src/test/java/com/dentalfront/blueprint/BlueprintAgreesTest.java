@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 class BlueprintAgreesTest {
     static final Path USE_CASES = Path.of("blueprint/use-cases");
     static final Path API = Path.of("blueprint/openapi/dentalfront.yaml");
-    static final Path CLASSES = Path.of("blueprint/class-diagram/dentalfront.puml");
+    static final Path CLASSES = Path.of("blueprint/class-diagram");
 
     private final ClassDiagram classes = new ClassDiagram(CLASSES);
     private final JsonNode api = new ObjectMapper(new YAMLFactory()).readTree(API.toFile());
@@ -126,5 +126,44 @@ class BlueprintAgreesTest {
             }
         }
         assertEquals(Set.of(), unsafe, "Database statements without practice_id");
+    }
+
+    @Test
+    void apiDataStaysInTheResources() throws IOException {
+        Set<String> leaks = new TreeSet<>();
+        try (var files = Files.walk(Path.of("src/main/java"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                boolean allowed = file.toString().endsWith("Resource.java") || file.toString().contains("/platform/");
+                Matcher used = Pattern.compile("generated\\.model\\.([\\w*]+)").matcher(Files.readString(file));
+                while (used.find()) {
+                    if (!allowed && !used.group(1).equals("ErrorCodeDto")) {
+                        leaks.add(file.getFileName() + ": " + used.group(1));
+                    }
+                }
+            }
+        }
+        assertEquals(Set.of(), leaks, "API data classes used outside a resource");
+    }
+
+    @Test
+    void listsOfValuesAreTheSameInTheApiSpec() {
+        for (ClassDiagram.Type type : classes.types.values()) {
+            JsonNode schema = api.at("/components/schemas/" + type.name() + "/enum");
+            if (type.kind().equals("enum") && schema.isArray()) {
+                Set<String> inSpec = new TreeSet<>();
+                schema.forEach(value -> inSpec.add(value.asText()));
+                assertEquals(inSpec, new TreeSet<>(type.constants()), "Values of " + type.name());
+            }
+        }
+    }
+
+    @Test
+    void errorCodesAreExactlyThoseDrawn() throws IOException {
+        Set<String> spec = new TreeSet<>();
+        api.at("/components/schemas/ErrorCode/enum").forEach(code -> spec.add(code.asText()));
+        Set<String> drawn = new TreeSet<>(Set.of("FAILED", "LOCKED")); // any request can end with these two
+        UseCase.readAll(USE_CASES).forEach(u -> u.routes.values().forEach(steps -> steps.stream()
+                .filter(step -> step.matches("ANSWER [45]\\d\\d .+")).forEach(step -> drawn.add(step.substring(11)))));
+        assertEquals(spec, drawn, "Error codes in the API spec, then in the sequence diagrams");
     }
 }

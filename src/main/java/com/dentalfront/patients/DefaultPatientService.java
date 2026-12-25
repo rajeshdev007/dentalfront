@@ -1,8 +1,7 @@
 package com.dentalfront.patients;
 
 import com.dentalfront.audit.AuditLog;
-import com.dentalfront.generated.model.NewPatient;
-import com.dentalfront.generated.model.Patient;
+import com.dentalfront.generated.model.ErrorCodeDto;
 import com.dentalfront.platform.ProblemException;
 import com.dentalfront.platform.RequestContext;
 import com.dentalfront.platform.Transactions;
@@ -25,20 +24,19 @@ public class DefaultPatientService implements PatientService {
 
     @Override
     public Patient register(RequestContext ctx, NewPatient p) {
-        if (!locations.exists(ctx, p.getLocationId())) {
-            throw new ProblemException(422, "INVALID_PATIENT", "Choose a nursing home from the list");
+        if (!locations.exists(ctx, p.locationId())) {
+            throw new ProblemException(422, ErrorCodeDto.INVALID_PATIENT, "Choose a nursing home from the list");
         }
-        if (patients.hasLookalike(ctx, p.getName(), p.getBirthDate()) && !Boolean.TRUE.equals(p.getConfirmedNew())) {
-            throw new ProblemException(409, "POSSIBLE_DUPLICATE", "A patient with this name and birth date exists");
+        if (patients.hasLookalike(ctx, p.name(), p.birthDate()) && !p.confirmedNew()) {
+            throw new ProblemException(409, ErrorCodeDto.POSSIBLE_DUPLICATE, "A patient with this name and birth date exists");
         }
         UUID patientId = UUID.randomUUID();
         return transactions.inOne(() -> {
             patients.insert(ctx, patientId, p);
-            patients.insertPatientLocation(ctx, patientId, p.getLocationId(), p.getMovedInOn());
-            patients.insertCoverage(ctx, patientId, p.getPayer(), p.getMemberId());
+            patients.insertPatientLocation(ctx, patientId, p.locationId(), p.movedInOn());
+            patients.insertCoverage(ctx, patientId, p.payer(), p.memberId());
             audit.record(ctx, "PATIENT_ADDED", patientId);
-            return new Patient().id(patientId).name(p.getName().strip()).birthDate(p.getBirthDate())
-                    .locationId(p.getLocationId()).movedInOn(p.getMovedInOn());
+            return new Patient(patientId, p.name().strip(), p.birthDate(), p.locationId(), p.movedInOn());
         });
     }
 }

@@ -73,5 +73,14 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: { type: string }
+        code: { $ref: '#/components/schemas/ErrorCode' }
         message: { type: string }
+    ErrorCode:
+      type: string
+      description: Every refusal uses one of these codes
+      enum:
+        - FAILED
+        - INVALID_PATIENT
+        - INVALID_REQUEST
+        - LOCKED
+        - POSSIBLE_DUPLICATE

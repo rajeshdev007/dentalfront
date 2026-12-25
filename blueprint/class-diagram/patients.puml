@@ -1,7 +1,7 @@
-@startuml class-diagram
+@startuml classes-patients
 !include ../_style.puml
 !pragma layout smetana
-title Interfaces and their implementations
+title Patients and locations
 left to right direction
 
 package patients {
@@ -22,21 +22,27 @@ package patients {
   class DefaultPatientService
   class JdbiLocationRepository
   class JdbiPatientRepository
-}
-package audit {
-  interface AuditLog {
-    record(ctx: RequestContext, event: String, subjectId: UUID): void
+  class NewPatient <<record>> {
+    name: String
+    birthDate: LocalDate
+    locationId: UUID
+    movedInOn: LocalDate
+    firstServiceDate: LocalDate
+    payer: Payer
+    memberId: String
+    confirmedNew: boolean
   }
-  class JdbiAuditLog
-}
-package platform {
-  interface Transactions {
-    <T> inOne(work: Supplier<T>): T
+  class Patient <<record>> {
+    id: UUID
+    name: String
+    birthDate: LocalDate
+    locationId: UUID
+    movedInOn: LocalDate
   }
-  class JdbiTransactions
-  class RequestContext <<record>> {
-    userId: UUID
-    practiceId: UUID
+  enum Payer {
+    SELF_PAY
+    MEDI_CAL
+    OTHER_INSURANCE
   }
 }
 
@@ -44,8 +50,6 @@ PatientsApi <|.. PatientResource
 PatientService <|.. DefaultPatientService
 LocationRepository <|.. JdbiLocationRepository
 PatientRepository <|.. JdbiPatientRepository
-AuditLog <|.. JdbiAuditLog
-Transactions <|.. JdbiTransactions
 
 PatientResource --> PatientService
 DefaultPatientService --> LocationRepository

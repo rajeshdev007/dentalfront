@@ -45,6 +45,7 @@
               <cleanupOutput>true</cleanupOutput>
               <apiPackage>com.dentalfront.generated.api</apiPackage>
               <modelPackage>com.dentalfront.generated.model</modelPackage>
+              <modelNameSuffix>Dto</modelNameSuffix>
               <generateSupportingFiles>false</generateSupportingFiles>
               <configOptions>
                 <interfaceOnly>true</interfaceOnly>
@@ -74,8 +75,7 @@
               <executable>java</executable>
               <arguments>
                 <argument>${project.basedir}/tools/src/com/dentalfront/blueprint/ClassDiagram.java</argument>
-                <argument>${project.basedir}/blueprint/class-diagram/dentalfront.puml</argument>
-                <argument>${project.build.directory}/generated-sources/openapi/src/gen/java/com/dentalfront/generated/model</argument>
+                <argument>${project.basedir}/blueprint/class-diagram</argument>
                 <argument>${project.build.directory}/generated-sources/blueprint</argument>
               </arguments>
             </configuration>

@@ -1,7 +1,5 @@
 package com.dentalfront.patients;
 
-import com.dentalfront.generated.model.NewPatient;
-import com.dentalfront.generated.model.Payer;
 import com.dentalfront.platform.RequestContext;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -26,7 +24,7 @@ public class JdbiPatientRepository implements PatientRepository {
     public void insert(RequestContext ctx, UUID patientId, NewPatient p) {
         jdbi.useHandle(h -> h.execute(
                 "INSERT INTO patient (practice_id, id, name, birth_date, first_service_date) VALUES (?, ?, ?, ?, ?)",
-                ctx.practiceId(), patientId, p.getName().strip(), p.getBirthDate(), p.getFirstServiceDate()));
+                ctx.practiceId(), patientId, p.name().strip(), p.birthDate(), p.firstServiceDate()));
     }
 
     @Override

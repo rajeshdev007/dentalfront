@@ -1,6 +1,7 @@
 package com.dentalfront.platform;
 
-import com.dentalfront.generated.model.Problem;
+import com.dentalfront.generated.model.ErrorCodeDto;
+import com.dentalfront.generated.model.ProblemDto;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -21,13 +22,13 @@ public class ProblemMapper implements ExceptionMapper<Throwable> {
             return w.getResponse();
         }
         LOG.error("Request failed: {} at {}", error.getClass().getName(), error.getStackTrace().length > 0 ? error.getStackTrace()[0] : "unknown");
-        return problem(500, "FAILED", "Something went wrong and nothing was saved");
+        return problem(500, ErrorCodeDto.FAILED, "Something went wrong and nothing was saved");
     }
 
-    public static Response problem(int status, String code, String message) {
+    public static Response problem(int status, ErrorCodeDto code, String message) {
         return Response.status(status)
                 .type(MediaType.APPLICATION_JSON_TYPE)
-                .entity(new Problem().code(code).message(message))
+                .entity(new ProblemDto().code(code).message(message))
                 .build();
     }
 }

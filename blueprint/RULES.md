@@ -9,7 +9,7 @@ Edit this file to change how code is written. Rules marked **build** fail the bu
 | What must happen, and what is an error | The rules and scenarios in `use-cases/` |
 | Which calls happen, and in what order | The sequence diagram in the same use case |
 | Endpoints, data fields and error answers | `openapi/dentalfront.yaml` |
-| Interfaces, implementations and what each one uses | `class-diagram/dentalfront.puml` |
+| Interfaces, implementations and what each one uses | `class-diagram/`, one file per module |
 | Anything none of them says | Nobody yet: ask, then add the answer to the blueprint |
 
 ## Changing something
@@ -40,12 +40,19 @@ Edit this file to change how code is written. Rules marked **build** fail the bu
 15. The constructor takes exactly the interfaces drawn as arrows, in the order drawn. (build, order by review)
 16. No public method beyond those of the interface. (build)
 17. Calls follow the sequence diagram exactly: same calls, same order, none extra. (build)
-18. A resource only passes the request to its service. It holds no logic. (review)
-19. A refusal is a `ProblemException` with the status and code in the diagram. (build)
+18. A resource only translates API data to internal data, calls its service, and translates the answer back. It holds no other logic. (review)
+19. A refusal is a `ProblemException` with the status in the diagram and a code from the `ErrorCode` list in the API spec. That list holds exactly the codes the diagrams use. (build)
 20. Everything a use case saves is in one transaction, with the audit entry last. (build, when drawn that way)
 21. Every database statement names `practice_id`, taken from `ctx` and never from the request. (build for the first part)
 22. No patient details in logs, error messages or web addresses. (review)
 23. No new library without approval. (review)
+
+## API data and internal data
+
+24. API data classes end in `Dto` and are generated from the API spec. Internal data classes have no ending and are records or enums in the class diagram. (build)
+25. API data classes are used only in resources. Services and repositories use internal data. The one exception is `ErrorCodeDto`, so that the list of codes exists once. (build)
+26. A list of values that exists on both sides, such as `Payer`, has the same values. (build)
+27. An optional value in a record may be null. Say so in the use case when it matters. (review)
 
 ## What stays free
 

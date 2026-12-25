@@ -1,5 +1,6 @@
 package com.dentalfront.platform;
 
+import com.dentalfront.generated.model.ErrorCodeDto;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
@@ -22,7 +23,7 @@ public class TrialSignIn implements ContainerRequestFilter {
         String header = request.getHeaderString("Authorization");
         RequestContext ctx = header == null ? null : tokens.get(header.replaceFirst("^Bearer ", ""));
         if (ctx == null) {
-            request.abortWith(ProblemMapper.problem(401, "LOCKED", "Please sign in"));
+            request.abortWith(ProblemMapper.problem(401, ErrorCodeDto.LOCKED, "Please sign in"));
             return;
         }
         request.setSecurityContext(new SecurityContext() {

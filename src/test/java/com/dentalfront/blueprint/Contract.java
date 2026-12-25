@@ -26,7 +26,7 @@ final class Contract {
         JsonNode answer = root.path("paths").path(path).path(method.toLowerCase()).path("responses").path("" + status);
         assertTrue(answer.isObject(), "The contract has no " + status + " answer for " + method + " " + path);
         String ref = answer.at("/content/application~1json/schema/$ref").asText();
-        Class<?> model = Class.forName("com.dentalfront.generated.model." + ref.substring(ref.lastIndexOf('/') + 1));
+        Class<?> model = Class.forName("com.dentalfront.generated.model." + ref.substring(ref.lastIndexOf('/') + 1) + "Dto");
         var broken = validator.validate(json.readValue(body, model));
         assertTrue(broken.isEmpty(), "Answer breaks the contract: " + broken);
     }

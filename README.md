@@ -5,7 +5,7 @@ A service for a dental hygiene practice. The blueprint decides what the code doe
     blueprint/
       use-cases/       one file each: description with rules and scenarios, then a sequence diagram
       openapi/         endpoints and data fields
-      class-diagram/   interfaces, their implementations and what each one uses
+      class-diagram/   one file per module: interfaces, their implementations and internal data
       pictures/        the diagrams as pictures, redrawn by the build
       RULES.md         how the blueprint is turned into code; edit it to change that
     src/main/          the implementations, written by Claude
