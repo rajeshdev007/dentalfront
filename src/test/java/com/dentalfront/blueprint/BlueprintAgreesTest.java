@@ -34,9 +34,14 @@ class BlueprintAgreesTest {
     void everyEndpointHasAUseCase() throws IOException {
         Set<String> spec = new TreeSet<>();
         api.path("paths").fields().forEachRemaining(path -> path.getValue().fieldNames()
-                .forEachRemaining(method -> spec.add(method.toUpperCase() + " " + path.getKey())));
+                .forEachRemaining(key -> {
+                    if (!key.equals("parameters")) {
+                        spec.add(key.toUpperCase() + " " + path.getKey());
+                    }
+                }));
         Set<String> drawn = new TreeSet<>();
         UseCase.readAll(USE_CASES).forEach(u -> drawn.addAll(u.requests));
+        drawn.remove("ANY /v1/**"); // stands for every request that needs a sign-in
         assertEquals(spec, drawn, "Endpoints in the API spec, then in the sequence diagrams");
     }
 

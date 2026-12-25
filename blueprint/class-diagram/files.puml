@@ -1,0 +1,41 @@
+@startuml classes-files
+!include ../_style.puml
+!pragma layout smetana
+title Photos and files
+left to right direction
+
+package files {
+  interface FilesApi <<openapi>>
+  interface FileService {
+    exists(ctx: RequestContext, fileId: UUID): boolean
+    add(ctx: RequestContext, newFile: NewFile): UUID
+    open(ctx: RequestContext, fileId: UUID): StoredFile
+  }
+  interface FileStore {
+    save(ctx: RequestContext, fileId: UUID, newFile: NewFile): void
+    find(ctx: RequestContext, fileId: UUID): Optional<StoredFile>
+    exists(ctx: RequestContext, fileId: UUID): boolean
+  }
+  class FileResource
+  class DefaultFileService
+  class EncryptedFileStore
+  class NewFile <<record>> {
+    mediaType: String
+    content: byte[]
+  }
+  class StoredFile <<record>> {
+    id: UUID
+    mediaType: String
+    content: byte[]
+  }
+}
+
+FilesApi <|.. FileResource
+FileService <|.. DefaultFileService
+FileStore <|.. EncryptedFileStore
+
+FileResource --> FileService
+DefaultFileService --> FileStore
+DefaultFileService --> AuditLog
+DefaultFileService --> Transactions
+@enduml

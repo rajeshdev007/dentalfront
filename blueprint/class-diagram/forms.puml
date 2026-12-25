@@ -1,0 +1,117 @@
+@startuml classes-forms
+!include ../_style.puml
+!pragma layout smetana
+title Forms
+left to right direction
+
+package forms {
+  interface PatientFormsApi <<openapi>>
+  interface FormSummariesApi <<openapi>>
+  interface FormService {
+    missingForms(ctx: RequestContext, patientIds: List<UUID>): Map<UUID, List<FormKind>>
+    attach(ctx: RequestContext, patientId: UUID, formScan: FormScan): PatientForm
+    openBlank(ctx: RequestContext, patientId: UUID, formKind: FormKind): BlankForm
+    sign(ctx: RequestContext, patientId: UUID, filledForm: FilledForm): PatientForm
+    list(ctx: RequestContext, patientId: UUID): FormList
+    propose(ctx: RequestContext, formId: UUID): SummaryProposal
+    accept(ctx: RequestContext, formId: UUID, summaryChanges: SummaryChanges): MedicalSummary
+    recordAttempt(ctx: RequestContext, patientId: UUID, formAttempt: FormAttempt): PatientForm
+  }
+  interface SignerRules {
+    check(formKind: FormKind, signer: Signer, representatives: List<Representative>): boolean
+  }
+  interface FormRepository {
+    insertScan(ctx: RequestContext, patientId: UUID, formScan: FormScan): void
+    findCurrentVersion(ctx: RequestContext, formKind: FormKind): BlankForm
+    insertSigned(ctx: RequestContext, patientId: UUID, filledForm: FilledForm): void
+    findByPatient(ctx: RequestContext, patientId: UUID): List<PatientForm>
+    findSigned(ctx: RequestContext, formId: UUID): Optional<PatientForm>
+    markApplied(ctx: RequestContext, formId: UUID): void
+    insertAttempt(ctx: RequestContext, patientId: UUID, formAttempt: FormAttempt): void
+    findKindsOnRecord(ctx: RequestContext, patientIds: List<UUID>): Map<UUID, List<FormKind>>
+  }
+  class PatientFormResource
+  class FormSummaryResource
+  class DefaultFormService
+  class DefaultSignerRules
+  class JdbiFormRepository
+  enum FormKind {
+    PROPHY_CONSENT
+    MEDICAL_HISTORY
+    HIPAA
+  }
+  enum SignerRole {
+    PATIENT
+    REPRESENTATIVE
+    FACILITY_STAFF
+  }
+  class Signer <<record>> {
+    role: SignerRole
+    name: String
+    representativeId: UUID
+  }
+  class FormScan <<record>> {
+    kind: FormKind
+    formVersion: String
+    signedOn: LocalDate
+    signer: Signer
+    fileId: UUID
+  }
+  class FormAnswer <<record>> {
+    question: String
+    answer: String
+  }
+  class FilledForm <<record>> {
+    kind: FormKind
+    formVersion: String
+    answers: List<FormAnswer>
+    signer: Signer
+    signatureFileId: UUID
+  }
+  class BlankForm <<record>> {
+    kind: FormKind
+    formVersion: String
+    text: String
+    questions: List<String>
+  }
+  class FormAttempt <<record>> {
+    kind: FormKind
+    reason: String
+  }
+  class PatientForm <<record>> {
+    id: UUID
+    patientId: UUID
+    kind: FormKind
+    formVersion: String
+    signedOn: LocalDate
+    signer: Signer
+    notSignedReason: String
+    fileId: UUID
+    answers: List<FormAnswer>
+  }
+  class FormList <<record>> {
+    forms: List<PatientForm>
+    missing: List<FormKind>
+  }
+  class SummaryProposal <<record>> {
+    current: MedicalSummary
+    proposed: SummaryChanges
+  }
+}
+
+PatientFormsApi <|.. PatientFormResource
+FormSummariesApi <|.. FormSummaryResource
+FormService <|.. DefaultFormService
+SignerRules <|.. DefaultSignerRules
+FormRepository <|.. JdbiFormRepository
+
+PatientFormResource --> FormService
+FormSummaryResource --> FormService
+DefaultFormService --> PatientService
+DefaultFormService --> FileService
+DefaultFormService --> SignerRules
+DefaultFormService --> FormRepository
+DefaultFormService --> AuditLog
+DefaultFormService --> Transactions
+DefaultFormService --> MedicalSummaryService
+@enduml

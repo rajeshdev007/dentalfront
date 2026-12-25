@@ -7,6 +7,7 @@ left to right direction
 package audit {
   interface AuditLog {
     record(ctx: RequestContext, event: String, subjectId: UUID): void
+    recordSignIn(email: String, event: String): void
   }
   class JdbiAuditLog
 }

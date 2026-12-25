@@ -1,0 +1,95 @@
+@startuml classes-medical
+!include ../_style.puml
+!pragma layout smetana
+title Medical summary and prescriptions
+left to right direction
+
+package medical {
+  interface MedicalSummariesApi <<openapi>>
+  interface PrescriptionsApi <<openapi>>
+  interface MedicalSummaryService {
+    view(ctx: RequestContext, patientId: UUID): MedicalSummary
+    save(ctx: RequestContext, patientId: UUID, summaryChanges: SummaryChanges): MedicalSummary
+    markReviewed(ctx: RequestContext, patientId: UUID, baseVersion: int): MedicalSummary
+  }
+  interface PrescriptionService {
+    add(ctx: RequestContext, patientId: UUID, newPrescription: NewPrescription): Prescription
+    statusFor(ctx: RequestContext, firstServiceDates: Map<UUID, LocalDate>, date: LocalDate): Map<UUID, PrescriptionStatus>
+  }
+  interface MedicalSummaryRepository {
+    findCurrent(ctx: RequestContext, patientId: UUID): MedicalSummary
+    insertVersion(ctx: RequestContext, patientId: UUID, summaryChanges: SummaryChanges): void
+    insertReview(ctx: RequestContext, patientId: UUID, baseVersion: int): void
+  }
+  interface PrescriptionRepository {
+    insert(ctx: RequestContext, patientId: UUID, newPrescription: NewPrescription): void
+    findLastValidDay(ctx: RequestContext, patientIds: List<UUID>): Map<UUID, LocalDate>
+  }
+  class MedicalSummaryResource
+  class PrescriptionResource
+  class DefaultMedicalSummaryService
+  class DefaultPrescriptionService
+  class JdbiMedicalSummaryRepository
+  class JdbiPrescriptionRepository
+  enum PrescriptionStatus {
+    NOT_NEEDED
+    VALID
+    MISSING
+  }
+  class MedicalSummary <<record>> {
+    patientId: UUID
+    medications: List<String>
+    allergies: List<String>
+    conditions: List<String>
+    lastPhysicianVisit: LocalDate
+    physicianName: String
+    physicianPhone: String
+    suppliedBy: String
+    reviewedOn: LocalDate
+    version: int
+  }
+  class SummaryChanges <<record>> {
+    medications: List<String>
+    allergies: List<String>
+    conditions: List<String>
+    lastPhysicianVisit: LocalDate
+    physicianName: String
+    physicianPhone: String
+    suppliedBy: String
+    baseVersion: int
+  }
+  class NewPrescription <<record>> {
+    prescriberName: String
+    examDate: LocalDate
+    validUntil: LocalDate
+    fileId: UUID
+  }
+  class Prescription <<record>> {
+    id: UUID
+    patientId: UUID
+    prescriberName: String
+    examDate: LocalDate
+    validUntil: LocalDate
+    fileId: UUID
+  }
+}
+
+MedicalSummariesApi <|.. MedicalSummaryResource
+PrescriptionsApi <|.. PrescriptionResource
+MedicalSummaryService <|.. DefaultMedicalSummaryService
+PrescriptionService <|.. DefaultPrescriptionService
+MedicalSummaryRepository <|.. JdbiMedicalSummaryRepository
+PrescriptionRepository <|.. JdbiPrescriptionRepository
+
+MedicalSummaryResource --> MedicalSummaryService
+PrescriptionResource --> PrescriptionService
+DefaultMedicalSummaryService --> PatientService
+DefaultMedicalSummaryService --> MedicalSummaryRepository
+DefaultMedicalSummaryService --> AuditLog
+DefaultMedicalSummaryService --> Transactions
+DefaultPrescriptionService --> PatientService
+DefaultPrescriptionService --> FileService
+DefaultPrescriptionService --> PrescriptionRepository
+DefaultPrescriptionService --> AuditLog
+DefaultPrescriptionService --> Transactions
+@enduml

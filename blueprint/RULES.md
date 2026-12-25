@@ -54,6 +54,13 @@ Edit this file to change how code is written. Rules marked **build** fail the bu
 26. A list of values that exists on both sides, such as `Payer`, has the same values. (build)
 27. An optional value in a record may be null. Say so in the use case when it matters. (review)
 
+## Reading the diagrams
+
+28. `ANY /v1/**` stands for every request that needs a sign-in. Its steps are not repeated in the other diagrams. (build)
+29. Calls inside another module's service are drawn in that module's own use case, not repeated. (review)
+30. A request that does not fit the API spec is refused with 422 `INVALID_REQUEST` before the use case begins, even where the diagram does not draw it. (review)
+31. A module uses another module only through its service, never through its repository. (review)
+
 ## What stays free
 
 Private helper names, wording of messages and SQL layout may differ between two runs. The behavior above may not.

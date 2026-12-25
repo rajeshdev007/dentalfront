@@ -1,0 +1,54 @@
+@startuml classes-notes
+!include ../_style.puml
+!pragma layout smetana
+title Visit notes
+left to right direction
+
+package notes {
+  interface NotesApi <<openapi>>
+  interface NoteService {
+    open(ctx: RequestContext, patientVisitId: UUID): Note
+    saveDraft(ctx: RequestContext, patientVisitId: UUID, noteDraft: NoteDraft): Note
+    sign(ctx: RequestContext, patientVisitId: UUID, baseVersion: int): Note
+    correct(ctx: RequestContext, patientVisitId: UUID, text: String): Note
+  }
+  interface NoteRepository {
+    findCurrent(ctx: RequestContext, patientVisitId: UUID): Note
+    saveDraft(ctx: RequestContext, patientVisitId: UUID, noteDraft: NoteDraft): void
+    markSigned(ctx: RequestContext, noteId: UUID, textHash: String): void
+    insertCorrection(ctx: RequestContext, noteId: UUID, text: String): void
+  }
+  class NoteResource
+  class DefaultNoteService
+  class JdbiNoteRepository
+  class NoteDraft <<record>> {
+    text: String
+    services: List<String>
+    baseVersion: int
+  }
+  class Note <<record>> {
+    id: UUID
+    text: String
+    services: List<String>
+    signedBy: String
+    signedAt: OffsetDateTime
+    corrections: List<Correction>
+    version: int
+  }
+  class Correction <<record>> {
+    text: String
+    signedBy: String
+    signedAt: OffsetDateTime
+  }
+}
+
+NotesApi <|.. NoteResource
+NoteService <|.. DefaultNoteService
+NoteRepository <|.. JdbiNoteRepository
+
+NoteResource --> NoteService
+DefaultNoteService --> VisitService
+DefaultNoteService --> NoteRepository
+DefaultNoteService --> AuditLog
+DefaultNoteService --> Transactions
+@enduml

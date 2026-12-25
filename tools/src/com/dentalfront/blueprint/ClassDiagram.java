@@ -27,7 +27,7 @@ public final class ClassDiagram {
     private static final Map<String, String> JAVA = Map.of("UUID", "java.util.UUID", "LocalDate", "java.time.LocalDate",
             "OffsetDateTime", "java.time.OffsetDateTime", "List", "java.util.List", "Map", "java.util.Map",
             "Set", "java.util.Set", "Optional", "java.util.Optional", "Supplier", "java.util.function.Supplier");
-    private static final List<String> PLAIN = List.of("String", "boolean", "int", "long", "void");
+    private static final List<String> PLAIN = List.of("String", "boolean", "byte", "int", "long", "void");
 
     public record Param(String name, String type) {
     }

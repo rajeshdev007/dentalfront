@@ -5,21 +5,54 @@ title Patients and locations
 left to right direction
 
 package patients {
+  interface LocationsApi <<openapi>>
   interface PatientsApi <<openapi>>
+  interface SearchesApi <<openapi>>
+  interface LocationService {
+    add(ctx: RequestContext, newLocation: NewLocation): Location
+    find(ctx: RequestContext, locationId: UUID): Optional<Location>
+  }
   interface PatientService {
     register(ctx: RequestContext, newPatient: NewPatient): Patient
+    open(ctx: RequestContext, patientId: UUID): PatientDetails
+    change(ctx: RequestContext, patientId: UUID, changes: PatientChanges): PatientDetails
+    move(ctx: RequestContext, patientId: UUID, patientMove: PatientMove): PatientDetails
+    addRepresentative(ctx: RequestContext, patientId: UUID, newRepresentative: NewRepresentative): Representative
+    patientsAt(ctx: RequestContext, locationId: UUID, date: LocalDate): List<PatientSummary>
+    find(ctx: RequestContext, patientId: UUID): Optional<PatientSummary>
+    summaries(ctx: RequestContext, patientIds: List<UUID>): List<PatientSummary>
+    findDetails(ctx: RequestContext, patientId: UUID): Optional<PatientDetails>
+  }
+  interface SearchService {
+    search(ctx: RequestContext, text: String): SearchResult
   }
   interface LocationRepository {
     exists(ctx: RequestContext, locationId: UUID): boolean
+    insert(ctx: RequestContext, locationId: UUID, newLocation: NewLocation): void
+    find(ctx: RequestContext, locationId: UUID): Optional<Location>
+    searchByName(ctx: RequestContext, text: String): List<Location>
   }
   interface PatientRepository {
     hasLookalike(ctx: RequestContext, name: String, birthDate: LocalDate): boolean
     insert(ctx: RequestContext, patientId: UUID, newPatient: NewPatient): void
     insertPatientLocation(ctx: RequestContext, patientId: UUID, locationId: UUID, from: LocalDate): void
     insertCoverage(ctx: RequestContext, patientId: UUID, payer: Payer, memberId: String): void
+    findDetails(ctx: RequestContext, patientId: UUID): Optional<PatientDetails>
+    insertVersion(ctx: RequestContext, patientId: UUID, changes: PatientChanges): void
+    find(ctx: RequestContext, patientId: UUID): Optional<PatientSummary>
+    endPatientLocation(ctx: RequestContext, patientId: UUID, until: LocalDate): void
+    saveHomeboundReason(ctx: RequestContext, patientId: UUID, homeboundReason: String): void
+    insertRepresentative(ctx: RequestContext, patientId: UUID, newRepresentative: NewRepresentative): void
+    searchByName(ctx: RequestContext, text: String): List<PatientSummary>
+    findPatientsAt(ctx: RequestContext, locationId: UUID, date: LocalDate): List<PatientSummary>
+    findSummaries(ctx: RequestContext, patientIds: List<UUID>): List<PatientSummary>
   }
+  class LocationResource
   class PatientResource
+  class SearchResource
+  class DefaultLocationService
   class DefaultPatientService
+  class DefaultSearchService
   class JdbiLocationRepository
   class JdbiPatientRepository
   class NewPatient <<record>> {
@@ -44,16 +77,114 @@ package patients {
     MEDI_CAL
     OTHER_INSURANCE
   }
+  enum LocationKind {
+    NURSING_HOME
+    HOME
+    OFFICE
+  }
+  enum Authority {
+    HEALTH_CARE_AGENT
+    CONSERVATOR_OR_GUARDIAN
+    CHOSEN_BY_PATIENT
+    CLOSE_RELATIVE_OR_FRIEND
+  }
+  class NewLocation <<record>> {
+    kind: LocationKind
+    name: String
+    address: String
+    contactName: String
+    contactPhone: String
+  }
+  class Location <<record>> {
+    id: UUID
+    kind: LocationKind
+    name: String
+    address: String
+    contactName: String
+    contactPhone: String
+  }
+  class PatientSummary <<record>> {
+    id: UUID
+    name: String
+    birthDate: LocalDate
+    firstServiceDate: LocalDate
+    locationName: String
+  }
+  class PatientLocation <<record>> {
+    locationId: UUID
+    locationName: String
+    movedInOn: LocalDate
+    movedOutOn: LocalDate
+  }
+  class PatientDetails <<record>> {
+    id: UUID
+    name: String
+    birthDate: LocalDate
+    firstServiceDate: LocalDate
+    payer: Payer
+    memberId: String
+    homeboundReason: String
+    locations: List<PatientLocation>
+    representatives: List<Representative>
+    version: int
+  }
+  class PatientChanges <<record>> {
+    name: String
+    birthDate: LocalDate
+    firstServiceDate: LocalDate
+    payer: Payer
+    memberId: String
+    baseVersion: int
+  }
+  class PatientMove <<record>> {
+    locationId: UUID
+    movedInOn: LocalDate
+    homeboundReason: String
+  }
+  class NewRepresentative <<record>> {
+    name: String
+    relationship: String
+    authority: Authority
+    phone: String
+    suppliedBy: String
+    proofFileId: UUID
+  }
+  class Representative <<record>> {
+    id: UUID
+    name: String
+    relationship: String
+    authority: Authority
+    phone: String
+    suppliedBy: String
+    proofFileId: UUID
+  }
+  class SearchResult <<record>> {
+    patients: List<PatientSummary>
+    locations: List<Location>
+  }
 }
 
+LocationsApi <|.. LocationResource
 PatientsApi <|.. PatientResource
+SearchesApi <|.. SearchResource
+LocationService <|.. DefaultLocationService
 PatientService <|.. DefaultPatientService
+SearchService <|.. DefaultSearchService
 LocationRepository <|.. JdbiLocationRepository
 PatientRepository <|.. JdbiPatientRepository
 
+LocationResource --> LocationService
 PatientResource --> PatientService
+SearchResource --> SearchService
+DefaultLocationService --> LocationRepository
+DefaultLocationService --> AuditLog
+DefaultLocationService --> Transactions
 DefaultPatientService --> LocationRepository
 DefaultPatientService --> PatientRepository
 DefaultPatientService --> AuditLog
 DefaultPatientService --> Transactions
+DefaultPatientService --> FileService
+DefaultSearchService --> PatientRepository
+DefaultSearchService --> LocationRepository
+DefaultSearchService --> AuditLog
 @enduml

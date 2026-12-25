@@ -25,8 +25,1288 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
         '409':
           description: The patient may already exist
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/sessions:
+    post:
+      tags: [Sessions]
+      operationId: startSignIn
+      summary: Start sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignIn' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/sessions/current/code:
+    put:
+      tags: [Sessions]
+      operationId: confirmCode
+      summary: Confirm code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignInCode' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/sessions/current:
+    delete:
+      tags: [Sessions]
+      operationId: signOut
+      summary: Sign out
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/users:
+    post:
+      tags: [Users]
+      operationId: inviteUser
+      summary: Invite user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewUser' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invitation' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/invitations/lookup:
+    post:
+      tags: [Invitations]
+      operationId: openInvitation
+      summary: Open invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Invitation' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodeSetup' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '410':
+          description: No longer valid
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/invitations/acceptance:
+    put:
+      tags: [Invitations]
+      operationId: acceptInvitation
+      summary: Accept invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvitationAcceptance' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/locations:
+    post:
+      tags: [Locations]
+      operationId: addLocation
+      summary: Add location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewLocation' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Location' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Patients]
+      operationId: openPatient
+      summary: Open patient
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientDetails' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    put:
+      tags: [Patients]
+      operationId: changePatient
+      summary: Change patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PatientChanges' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientDetails' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/locations:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Patients]
+      operationId: movePatient
+      summary: Move patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PatientMove' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientDetails' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/representatives:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Patients]
+      operationId: addRepresentative
+      summary: Add representative
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewRepresentative' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Representative' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/searches:
+    post:
+      tags: [Searches]
+      operationId: search
+      summary: Search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SearchText' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchResult' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/nursing-homes/{locationId}:
+    parameters:
+      - { name: locationId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [NursingHomes]
+      operationId: openNursingHome
+      summary: Open nursing home
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NursingHome' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/medical-summary:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [MedicalSummaries]
+      operationId: viewMedicalSummary
+      summary: View medical summary
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MedicalSummary' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    put:
+      tags: [MedicalSummaries]
+      operationId: saveMedicalSummary
+      summary: Save medical summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SummaryChanges' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MedicalSummary' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/medical-summary/reviews:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [MedicalSummaries]
+      operationId: reviewMedicalSummary
+      summary: Review medical summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReadVersion' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MedicalSummary' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/prescriptions:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Prescriptions]
+      operationId: addPrescription
+      summary: Add prescription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPrescription' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Prescription' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/files:
+    post:
+      tags: [Files]
+      operationId: addFile
+      summary: Add file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewFile' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StoredFile' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/files/{fileId}:
+    parameters:
+      - { name: fileId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Files]
+      operationId: openFile
+      summary: Open file
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StoredFile' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/visits:
+    get:
+      tags: [Visits]
+      operationId: listVisits
+      summary: List visits
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VisitList' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      tags: [Visits]
+      operationId: planVisit
+      summary: Plan visit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewVisit' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Visit' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/visits/{visitId}:
+    parameters:
+      - { name: visitId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Visits]
+      operationId: openVisit
+      summary: Open visit
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VisitDetails' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patient-visits/{patientVisitId}/status:
+    parameters:
+      - { name: patientVisitId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [PatientVisits]
+      operationId: markPatient
+      summary: Mark patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusChange' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientVisit' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patient-visits/{patientVisitId}/note:
+    parameters:
+      - { name: patientVisitId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Notes]
+      operationId: openNote
+      summary: Open note
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Note' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    put:
+      tags: [Notes]
+      operationId: writeNote
+      summary: Write note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoteDraft' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Note' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patient-visits/{patientVisitId}/note/signature:
+    parameters:
+      - { name: patientVisitId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Notes]
+      operationId: signNote
+      summary: Sign note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReadVersion' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Note' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patient-visits/{patientVisitId}/note/corrections:
+    parameters:
+      - { name: patientVisitId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Notes]
+      operationId: correctNote
+      summary: Correct note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewCorrection' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Note' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/forms:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [PatientForms]
+      operationId: listForms
+      summary: List forms
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FormList' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      tags: [PatientForms]
+      operationId: signForm
+      summary: Sign form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FilledForm' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientForm' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/forms/blank/{formKind}:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: formKind, in: path, required: true, schema: { $ref: '#/components/schemas/FormKind' } }
+    get:
+      tags: [PatientForms]
+      operationId: openBlankForm
+      summary: Open blank form
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BlankForm' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/forms/scans:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [PatientForms]
+      operationId: attachForm
+      summary: Attach form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormScan' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientForm' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/patients/{patientId}/forms/attempts:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [PatientForms]
+      operationId: recordUnsignedForm
+      summary: Record unsigned form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormAttempt' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientForm' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/forms/{formId}/summary-proposal:
+    parameters:
+      - { name: formId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [FormSummaries]
+      operationId: proposeSummary
+      summary: Propose summary
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SummaryProposal' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Not found in this practice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    put:
+      tags: [FormSummaries]
+      operationId: acceptSummary
+      summary: Accept summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SummaryChanges' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MedicalSummary' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Problem' }
@@ -75,12 +1355,445 @@ components:
       properties:
         code: { $ref: '#/components/schemas/ErrorCode' }
         message: { type: string }
+    NewUser:
+      type: object
+      required: [name, email, role]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+    Invitation:
+      type: object
+      required: [link]
+      properties:
+        link: { type: string }
+    CodeSetup:
+      type: object
+      required: [email, setupKey]
+      properties:
+        email: { type: string }
+        setupKey: { type: string }
+    InvitationAcceptance:
+      type: object
+      required: [link, password, code]
+      properties:
+        link: { type: string }
+        password: { type: string }
+        code: { type: string }
+    SignIn:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    SignInCode:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string }
+    Session:
+      type: object
+      required: [state]
+      properties:
+        state: { $ref: '#/components/schemas/SessionState' }
+        name: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+    NewLocation:
+      type: object
+      required: [kind, name, address]
+      properties:
+        kind: { $ref: '#/components/schemas/LocationKind' }
+        name: { type: string }
+        address: { type: string }
+        contactName: { type: string }
+        contactPhone: { type: string }
+    Location:
+      type: object
+      required: [id, kind, name, address]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: '#/components/schemas/LocationKind' }
+        name: { type: string }
+        address: { type: string }
+        contactName: { type: string }
+        contactPhone: { type: string }
+    PatientSummary:
+      type: object
+      required: [id, name, birthDate, locationName]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        birthDate: { type: string, format: date }
+        firstServiceDate: { type: string, format: date }
+        locationName: { type: string }
+    PatientLocation:
+      type: object
+      required: [locationId, locationName, movedInOn]
+      properties:
+        locationId: { type: string, format: uuid }
+        locationName: { type: string }
+        movedInOn: { type: string, format: date }
+        movedOutOn: { type: string, format: date }
+    PatientDetails:
+      type: object
+      required: [id, name, birthDate, payer, locations, representatives, version]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        birthDate: { type: string, format: date }
+        firstServiceDate: { type: string, format: date }
+        payer: { $ref: '#/components/schemas/Payer' }
+        memberId: { type: string }
+        homeboundReason: { type: string }
+        locations: { type: array, items: { $ref: '#/components/schemas/PatientLocation' } }
+        representatives: { type: array, items: { $ref: '#/components/schemas/Representative' } }
+        version: { type: integer }
+    PatientChanges:
+      type: object
+      required: [name, birthDate, payer, baseVersion]
+      properties:
+        name: { type: string }
+        birthDate: { type: string, format: date }
+        firstServiceDate: { type: string, format: date }
+        payer: { $ref: '#/components/schemas/Payer' }
+        memberId: { type: string }
+        baseVersion: { type: integer }
+    PatientMove:
+      type: object
+      required: [locationId, movedInOn]
+      properties:
+        locationId: { type: string, format: uuid }
+        movedInOn: { type: string, format: date }
+        homeboundReason: { type: string }
+    NewRepresentative:
+      type: object
+      required: [name, relationship, authority, suppliedBy, proofFileId]
+      properties:
+        name: { type: string }
+        relationship: { type: string }
+        authority: { $ref: '#/components/schemas/Authority' }
+        phone: { type: string }
+        suppliedBy: { type: string }
+        proofFileId: { type: string, format: uuid }
+    Representative:
+      type: object
+      required: [id, name, relationship, authority, suppliedBy, proofFileId]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        relationship: { type: string }
+        authority: { $ref: '#/components/schemas/Authority' }
+        phone: { type: string }
+        suppliedBy: { type: string }
+        proofFileId: { type: string, format: uuid }
+    SearchText:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+    SearchResult:
+      type: object
+      required: [patients, locations]
+      properties:
+        patients: { type: array, items: { $ref: '#/components/schemas/PatientSummary' } }
+        locations: { type: array, items: { $ref: '#/components/schemas/Location' } }
+    ListedPatient:
+      type: object
+      required: [patient]
+      properties:
+        patient: { $ref: '#/components/schemas/PatientSummary' }
+        lastSeenOn: { type: string, format: date }
+    NursingHome:
+      type: object
+      required: [location, patients]
+      properties:
+        location: { $ref: '#/components/schemas/Location' }
+        patients: { type: array, items: { $ref: '#/components/schemas/ListedPatient' } }
+    MedicalSummary:
+      type: object
+      required: [patientId, medications, allergies, conditions, version]
+      properties:
+        patientId: { type: string, format: uuid }
+        medications: { type: array, items: { type: string } }
+        allergies: { type: array, items: { type: string } }
+        conditions: { type: array, items: { type: string } }
+        lastPhysicianVisit: { type: string, format: date }
+        physicianName: { type: string }
+        physicianPhone: { type: string }
+        suppliedBy: { type: string }
+        reviewedOn: { type: string, format: date }
+        version: { type: integer }
+    SummaryChanges:
+      type: object
+      required: [medications, suppliedBy, baseVersion]
+      properties:
+        medications: { type: array, items: { type: string } }
+        allergies: { type: array, items: { type: string } }
+        conditions: { type: array, items: { type: string } }
+        lastPhysicianVisit: { type: string, format: date }
+        physicianName: { type: string }
+        physicianPhone: { type: string }
+        suppliedBy: { type: string }
+        baseVersion: { type: integer }
+    ReadVersion:
+      type: object
+      required: [baseVersion]
+      properties:
+        baseVersion: { type: integer }
+    NewPrescription:
+      type: object
+      required: [prescriberName, examDate, validUntil, fileId]
+      properties:
+        prescriberName: { type: string }
+        examDate: { type: string, format: date }
+        validUntil: { type: string, format: date }
+        fileId: { type: string, format: uuid }
+    Prescription:
+      type: object
+      required: [id, patientId, prescriberName, examDate, validUntil, fileId]
+      properties:
+        id: { type: string, format: uuid }
+        patientId: { type: string, format: uuid }
+        prescriberName: { type: string }
+        examDate: { type: string, format: date }
+        validUntil: { type: string, format: date }
+        fileId: { type: string, format: uuid }
+    NewFile:
+      type: object
+      required: [mediaType, content]
+      properties:
+        mediaType: { type: string }
+        content: { type: string, format: byte }
+    StoredFile:
+      type: object
+      required: [id, mediaType]
+      properties:
+        id: { type: string, format: uuid }
+        mediaType: { type: string }
+        content: { type: string, format: byte }
+    NewVisit:
+      type: object
+      required: [locationId, visitDate, patientIds, attendingUserIds]
+      properties:
+        locationId: { type: string, format: uuid }
+        visitDate: { type: string, format: date }
+        patientIds: { type: array, items: { type: string, format: uuid } }
+        attendingUserIds: { type: array, items: { type: string, format: uuid } }
+    Visit:
+      type: object
+      required: [id, locationId, visitDate, patientIds, attendingUserIds]
+      properties:
+        id: { type: string, format: uuid }
+        locationId: { type: string, format: uuid }
+        visitDate: { type: string, format: date }
+        patientIds: { type: array, items: { type: string, format: uuid } }
+        attendingUserIds: { type: array, items: { type: string, format: uuid } }
+    VisitSummary:
+      type: object
+      required: [id, locationName, visitDate, patientCount]
+      properties:
+        id: { type: string, format: uuid }
+        locationName: { type: string }
+        visitDate: { type: string, format: date }
+        patientCount: { type: integer }
+    VisitList:
+      type: object
+      required: [visits]
+      properties:
+        visits: { type: array, items: { $ref: '#/components/schemas/VisitSummary' } }
+    VisitPatient:
+      type: object
+      required: [patientVisitId, patient, status, missingForms, prescription, ready, version]
+      properties:
+        patientVisitId: { type: string, format: uuid }
+        patient: { $ref: '#/components/schemas/PatientSummary' }
+        status: { $ref: '#/components/schemas/VisitStatus' }
+        missingForms: { type: array, items: { $ref: '#/components/schemas/FormKind' } }
+        prescription: { $ref: '#/components/schemas/PrescriptionStatus' }
+        ready: { type: boolean }
+        version: { type: integer }
+    VisitDetails:
+      type: object
+      required: [id, locationName, visitDate, patients]
+      properties:
+        id: { type: string, format: uuid }
+        locationName: { type: string }
+        visitDate: { type: string, format: date }
+        patients: { type: array, items: { $ref: '#/components/schemas/VisitPatient' } }
+    StatusChange:
+      type: object
+      required: [status, baseVersion]
+      properties:
+        status: { $ref: '#/components/schemas/VisitStatus' }
+        baseVersion: { type: integer }
+    PatientVisit:
+      type: object
+      required: [id, visitId, patientId, status, locked, version]
+      properties:
+        id: { type: string, format: uuid }
+        visitId: { type: string, format: uuid }
+        patientId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/VisitStatus' }
+        locked: { type: boolean }
+        version: { type: integer }
+    NoteDraft:
+      type: object
+      required: [text, services, baseVersion]
+      properties:
+        text: { type: string }
+        services: { type: array, items: { type: string } }
+        baseVersion: { type: integer }
+    Correction:
+      type: object
+      required: [text, signedBy, signedAt]
+      properties:
+        text: { type: string }
+        signedBy: { type: string }
+        signedAt: { type: string, format: date-time }
+    NewCorrection:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+    Note:
+      type: object
+      required: [text, services, corrections, version]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string }
+        services: { type: array, items: { type: string } }
+        signedBy: { type: string }
+        signedAt: { type: string, format: date-time }
+        corrections: { type: array, items: { $ref: '#/components/schemas/Correction' } }
+        version: { type: integer }
+    Signer:
+      type: object
+      required: [role, name]
+      properties:
+        role: { $ref: '#/components/schemas/SignerRole' }
+        name: { type: string }
+        representativeId: { type: string, format: uuid }
+    FormScan:
+      type: object
+      required: [kind, formVersion, signedOn, signer, fileId]
+      properties:
+        kind: { $ref: '#/components/schemas/FormKind' }
+        formVersion: { type: string }
+        signedOn: { type: string, format: date }
+        signer: { $ref: '#/components/schemas/Signer' }
+        fileId: { type: string, format: uuid }
+    FormAnswer:
+      type: object
+      required: [question, answer]
+      properties:
+        question: { type: string }
+        answer: { type: string }
+    FilledForm:
+      type: object
+      required: [kind, formVersion, answers, signer, signatureFileId]
+      properties:
+        kind: { $ref: '#/components/schemas/FormKind' }
+        formVersion: { type: string }
+        answers: { type: array, items: { $ref: '#/components/schemas/FormAnswer' } }
+        signer: { $ref: '#/components/schemas/Signer' }
+        signatureFileId: { type: string, format: uuid }
+    BlankForm:
+      type: object
+      required: [kind, formVersion, text, questions]
+      properties:
+        kind: { $ref: '#/components/schemas/FormKind' }
+        formVersion: { type: string }
+        text: { type: string }
+        questions: { type: array, items: { type: string } }
+    FormAttempt:
+      type: object
+      required: [kind, reason]
+      properties:
+        kind: { $ref: '#/components/schemas/FormKind' }
+        reason: { type: string }
+    PatientForm:
+      type: object
+      required: [id, patientId, kind, formVersion, signedOn]
+      properties:
+        id: { type: string, format: uuid }
+        patientId: { type: string, format: uuid }
+        kind: { $ref: '#/components/schemas/FormKind' }
+        formVersion: { type: string }
+        signedOn: { type: string, format: date }
+        signer: { $ref: '#/components/schemas/Signer' }
+        notSignedReason: { type: string }
+        fileId: { type: string, format: uuid }
+        answers: { type: array, items: { $ref: '#/components/schemas/FormAnswer' } }
+    FormList:
+      type: object
+      required: [forms, missing]
+      properties:
+        forms: { type: array, items: { $ref: '#/components/schemas/PatientForm' } }
+        missing: { type: array, items: { $ref: '#/components/schemas/FormKind' } }
+    SummaryProposal:
+      type: object
+      required: [current, proposed]
+      properties:
+        current: { $ref: '#/components/schemas/MedicalSummary' }
+        proposed: { $ref: '#/components/schemas/SummaryChanges' }
+    Role:
+      type: string
+      enum: [OWNER, HYGIENIST, ASSISTANT]
+    SessionState:
+      type: string
+      enum: [CODE_NEEDED, ACTIVE, ENDED]
+    LocationKind:
+      type: string
+      enum: [NURSING_HOME, HOME, OFFICE]
+    Authority:
+      type: string
+      enum: [HEALTH_CARE_AGENT, CONSERVATOR_OR_GUARDIAN, CHOSEN_BY_PATIENT, CLOSE_RELATIVE_OR_FRIEND]
+    VisitStatus:
+      type: string
+      enum: [PLANNED, SEEN, NOT_SEEN, REFUSED]
+    PrescriptionStatus:
+      type: string
+      enum: [NOT_NEEDED, VALID, MISSING]
+    FormKind:
+      type: string
+      enum: [PROPHY_CONSENT, MEDICAL_HISTORY, HIPAA]
+    SignerRole:
+      type: string
+      enum: [PATIENT, REPRESENTATIVE, FACILITY_STAFF]
     ErrorCode:
       type: string
       description: Every refusal uses one of these codes
       enum:
+        - CHANGED_ELSEWHERE
+        - CODE_FAILED
+        - EMAIL_IN_USE
         - FAILED
+        - FILE_NOT_FOUND
+        - FORM_CHANGED
+        - HOMEBOUND_REASON_MISSING
+        - INVALID_FILE
         - INVALID_PATIENT
+        - INVALID_PRESCRIPTION
         - INVALID_REQUEST
+        - INVALID_SETUP
+        - INVALID_VISIT
+        - INVITATION_GONE
         - LOCKED
+        - NOTE_NOT_SIGNED
+        - NOTE_SIGNED
+        - NOT_ALLOWED
+        - NOT_FOUND
+        - NOT_READY_TO_SIGN
         - POSSIBLE_DUPLICATE
+        - SIGNATURE_NEEDED
+        - SIGNER_NOT_ALLOWED
+        - SIGN_IN_FAILED
+        - VISIT_LOCKED

@@ -1,0 +1,115 @@
+@startuml classes-visits
+!include ../_style.puml
+!pragma layout smetana
+title Visits
+left to right direction
+
+package visits {
+  interface VisitsApi <<openapi>>
+  interface NursingHomesApi <<openapi>>
+  interface PatientVisitsApi <<openapi>>
+  interface VisitService {
+    openNursingHome(ctx: RequestContext, locationId: UUID): NursingHome
+    plan(ctx: RequestContext, newVisit: NewVisit): Visit
+    list(ctx: RequestContext): List<VisitSummary>
+    open(ctx: RequestContext, visitId: UUID): VisitDetails
+    mark(ctx: RequestContext, patientVisitId: UUID, statusChange: StatusChange): PatientVisit
+    findPatientVisit(ctx: RequestContext, patientVisitId: UUID): Optional<PatientVisit>
+    lock(ctx: RequestContext, patientVisitId: UUID): void
+  }
+  interface VisitRepository {
+    findLastSeen(ctx: RequestContext, patientIds: List<UUID>): Map<UUID, LocalDate>
+    insert(ctx: RequestContext, visitId: UUID, newVisit: NewVisit): void
+    findFrom(ctx: RequestContext, date: LocalDate): List<VisitSummary>
+    find(ctx: RequestContext, visitId: UUID): Optional<Visit>
+    findFirstSeen(ctx: RequestContext, patientIds: List<UUID>): Map<UUID, LocalDate>
+    findPatientVisit(ctx: RequestContext, patientVisitId: UUID): Optional<PatientVisit>
+    updateStatus(ctx: RequestContext, patientVisitId: UUID, statusChange: StatusChange): void
+  }
+  class VisitResource
+  class NursingHomeResource
+  class PatientVisitResource
+  class DefaultVisitService
+  class JdbiVisitRepository
+  enum VisitStatus {
+    PLANNED
+    SEEN
+    NOT_SEEN
+    REFUSED
+  }
+  class NewVisit <<record>> {
+    locationId: UUID
+    visitDate: LocalDate
+    patientIds: List<UUID>
+    attendingUserIds: List<UUID>
+  }
+  class Visit <<record>> {
+    id: UUID
+    locationId: UUID
+    visitDate: LocalDate
+    patientIds: List<UUID>
+    attendingUserIds: List<UUID>
+  }
+  class VisitSummary <<record>> {
+    id: UUID
+    locationName: String
+    visitDate: LocalDate
+    patientCount: int
+  }
+  class VisitList <<record>> {
+    visits: List<VisitSummary>
+  }
+  class VisitPatient <<record>> {
+    patientVisitId: UUID
+    patient: PatientSummary
+    status: VisitStatus
+    missingForms: List<FormKind>
+    prescription: PrescriptionStatus
+    ready: boolean
+    version: int
+  }
+  class VisitDetails <<record>> {
+    id: UUID
+    locationName: String
+    visitDate: LocalDate
+    patients: List<VisitPatient>
+  }
+  class StatusChange <<record>> {
+    status: VisitStatus
+    baseVersion: int
+  }
+  class PatientVisit <<record>> {
+    id: UUID
+    visitId: UUID
+    patientId: UUID
+    status: VisitStatus
+    locked: boolean
+    version: int
+  }
+  class ListedPatient <<record>> {
+    patient: PatientSummary
+    lastSeenOn: LocalDate
+  }
+  class NursingHome <<record>> {
+    location: Location
+    patients: List<ListedPatient>
+  }
+}
+
+VisitsApi <|.. VisitResource
+NursingHomesApi <|.. NursingHomeResource
+PatientVisitsApi <|.. PatientVisitResource
+VisitService <|.. DefaultVisitService
+VisitRepository <|.. JdbiVisitRepository
+
+VisitResource --> VisitService
+NursingHomeResource --> VisitService
+PatientVisitResource --> VisitService
+DefaultVisitService --> LocationService
+DefaultVisitService --> PatientService
+DefaultVisitService --> VisitRepository
+DefaultVisitService --> AuditLog
+DefaultVisitService --> Transactions
+DefaultVisitService --> FormService
+DefaultVisitService --> PrescriptionService
+@enduml
