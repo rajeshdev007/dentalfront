@@ -22,9 +22,9 @@ package identity {
     accept(acceptance: InvitationAcceptance): User
   }
   interface SessionRepository {
-    findActive(token: String): Optional<RequestContext>
+    findActive(token: String): Optional<ActiveSession>
     touch(token: String): void
-    insertPending(userId: UUID): void
+    insertPending(userId: UUID, token: String): void
     findPending(token: String): Optional<PendingSession>
     activate(token: String): void
     end(token: String): void
@@ -33,7 +33,7 @@ package identity {
     findByEmail(email: String): Optional<StoredUser>
     countFailure(email: String): void
     clearFailures(email: String): void
-    insertInvited(ctx: RequestContext, userId: UUID, newUser: NewUser, linkHash: String): void
+    insertInvited(ctx: RequestContext, userId: UUID, newUser: NewUser, linkHash: String, codeSecret: String): void
     findInvited(linkHash: String): Optional<StoredUser>
     activate(userId: UUID, passwordHash: String): void
   }
@@ -79,6 +79,7 @@ package identity {
     state: SessionState
     name: String
     role: Role
+    token: String
   }
   class StoredUser <<record>> {
     id: UUID
@@ -92,9 +93,17 @@ package identity {
     invitedAt: OffsetDateTime
   }
   class PendingSession <<record>> {
-    userId: UUID
+    practiceId: UUID
     email: String
+    name: String
+    role: Role
     codeSecret: String
+    lockedUntil: OffsetDateTime
+    startedAt: OffsetDateTime
+  }
+  class ActiveSession <<record>> {
+    ctx: RequestContext
+    lastUsedAt: OffsetDateTime
   }
 }
 

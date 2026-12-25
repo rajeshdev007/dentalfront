@@ -5,6 +5,7 @@
 A person ends their session on this device.
 
 **Who:** any signed-in user  
+**Permission:** SIGNED_IN  
 **Ends when:** the sign-in screen shows
 
 ### Rule: Signing out ends the session

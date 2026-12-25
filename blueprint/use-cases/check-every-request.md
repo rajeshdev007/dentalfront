@@ -2,42 +2,50 @@
 
 ## Description
 
-Every request except sign-in and invitations passes this check before it reaches a use case. It knows who is asking, limits them to their own practice, and locks the app when it has been left idle. The practice comes only from the sign-in, never from the request, so a record of another practice gets the same answer as one that does not exist.
+Every request except signing in and opening an invitation passes this check before it reaches a use case. It knows who is asking, limits them to their own practice, and locks the app when it has been left idle. The practice comes only from the sign-in, never from the request, so a record of another practice gets the same answer as one that does not exist.
 
 **Who:** anyone using the app  
 **Ends when:** the request goes on to its use case, or the user is told why not
 
 ### Rule: A sign-in is needed
 
-The app locks after 15 minutes without use.
+The app locks after 15 minutes without use. Every use starts the 15 minutes again.
 
 - **Scenario: Not signed in**
   - GIVEN nobody is signed in
-  - WHEN the user opens the visits list
+  - WHEN the user adds "Ana Test" born "1941-03-02" at an unknown location
   - THEN the answer is 401 LOCKED
 - **Scenario: Left idle**
-  - GIVEN the user signed in and did nothing for 16 minutes
-  - WHEN the user opens the visits list
+  - GIVEN the hygienist is signed in
+  - AND a nursing home "Sunrise Care"
+  - AND 16 minutes have passed
+  - WHEN the user adds "Ana Test" born "1941-03-02" at "Sunrise Care"
   - THEN the answer is 401 LOCKED
+  - AND the practice has 0 patients
+- **Scenario: Still in use**
+  - GIVEN the hygienist is signed in
+  - AND a nursing home "Sunrise Care"
+  - AND 10 minutes have passed
+  - AND a patient "Ben Test" born "1938-07-21" at "Sunrise Care"
+  - AND 10 minutes have passed
+  - WHEN the user adds "Ana Test" born "1941-03-02" at "Sunrise Care"
+  - THEN the answer is 201 CREATED
 
 ### Rule: The role must allow it
 
-The permissions of each role are listed in the [blueprint overview](../README.md).
+What each role may do, and what each request needs, is listed in [permissions.yaml](../permissions.yaml).
 
-- **Scenario: Assistant tries to sign a note**
+- **Scenario: Assistant tries to invite someone**
   - GIVEN the assistant is signed in
-  - AND a nursing home "Sunrise Care"
-  - AND a patient "Ana Test" born "1941-03-02" at "Sunrise Care"
-  - AND a visit to "Sunrise Care" on "2026-02-03" with "Ana Test"
-  - AND "Ana Test" is marked "SEEN" on that visit
-  - AND a draft note "Cleaning done" for "Ana Test"
-  - WHEN the user signs the note for "Ana Test"
+  - WHEN the assistant invites a user with `name` "Sam Test", `email` "sam@example.test", `role` "OWNER"
   - THEN the answer is 403 NOT_ALLOWED
   - AND the audit log has 1 "ACCESS_DENIED" entry
+  - AND there is no login for "sam@example.test"
 - **Scenario: Allowed**
-  - GIVEN the hygienist is signed in
-  - WHEN the user opens the visits list
-  - THEN the answer is 200 OK
+  - GIVEN the assistant is signed in
+  - AND a nursing home "Sunrise Care"
+  - WHEN the user adds "Ana Test" born "1941-03-02" at "Sunrise Care"
+  - THEN the answer is 201 CREATED
 
 ## Sequence diagram
 
@@ -50,8 +58,10 @@ title Check every request
 
 actor User
 participant "Web app" as WebApp <<web>>
-box "identity"
+box "platform"
 participant "Auth\nFilter" as AuthFilter <<resource>>
+end box
+box "identity"
 participant "Request\nGuard" as RequestGuard <<service>>
 participant "Session\nRepository" as SessionRepository <<store>>
 end box
@@ -74,8 +84,7 @@ else role lacks the permission
 else allowed
   RequestGuard -> SessionRepository : touch(token)
   RequestGuard --> AuthFilter : who is asking, their practice and role
-  AuthFilter --> WebApp : 200 OK
-  WebApp --> User : the answer of the use case
+  WebApp --> User : the use case goes on and gives the answer
 end
 @enduml
 ```

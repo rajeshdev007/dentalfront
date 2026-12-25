@@ -1,0 +1,13 @@
+diff --git a/blueprint/permissions.yaml b/blueprint/permissions.yaml
+index 764cc2d..8e794f7 100644
+--- a/blueprint/permissions.yaml
++++ b/blueprint/permissions.yaml
+@@ -10,7 +10,7 @@ roles:
+   NOTE_DRAFT: [OWNER, HYGIENIST, ASSISTANT]      # write draft notes
+   NOTE_SIGN: [OWNER, HYGIENIST]                  # sign and correct notes
+   FORM_EDIT: [OWNER, HYGIENIST, ASSISTANT]       # add photos and forms
+-  USER_MANAGE: [OWNER]                           # invite people
++  USER_MANAGE: [OWNER, ASSISTANT]                           # invite people
+ 
+ # What each request needs, by its operationId in the API spec. Two values are not permissions:
+ # PUBLIC needs no sign-in, and SIGNED_IN needs a sign-in with any role.

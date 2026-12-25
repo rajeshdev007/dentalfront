@@ -1,6 +1,6 @@
 # Blueprint overview
 
-Release 1: a nursing home visit without paper. Only **Add a patient** has code so far. The rest is waiting for review, so the build on this branch fails until that code is written.
+Release 1: a nursing home visit without paper. **Sign in** and **Add a patient** have code. The rest is waiting for review, so the build on this branch fails until that code is written.
 
 ## Use cases
 
@@ -45,21 +45,7 @@ Listed in the order they would be built.
 
 ## Who may do what
 
-**Not confirmed:** what the assistant may do is a proposal.
-
-| Permission | Owner | Hygienist | Assistant |
-| --- | --- | --- | --- |
-| PATIENT_VIEW: see patients, visits, notes and forms | Yes | Yes | Yes |
-| PATIENT_EDIT: add and change patients and locations | Yes | Yes | Yes |
-| MEDICAL_EDIT: change the medical summary, add prescriptions | Yes | Yes | Yes |
-| MEDICAL_REVIEW: confirm the medical summary was read | Yes | Yes | No |
-| VISIT_EDIT: plan visits, mark patients | Yes | Yes | Yes |
-| NOTE_DRAFT: write draft notes | Yes | Yes | Yes |
-| NOTE_SIGN: sign and correct notes | Yes | Yes | No |
-| FORM_EDIT: add photos and forms | Yes | Yes | Yes |
-| USER_MANAGE: invite people | Yes | No | No |
-
-The owner is assumed to be a hygienist too.
+[permissions.yaml](permissions.yaml) lists what each role may do and what each request needs. The owner is assumed to be a hygienist too.
 
 ## Classes
 
@@ -86,4 +72,5 @@ The [API spec](openapi/dentalfront.yaml) lists the endpoints and data. The [rule
 
 - **Patients at a private home.** "Add a patient" does not ask for the homebound reason yet. Today the user would add the reason with "Move a patient".
 - **Logins.** Resetting a lost password or phone, removing a user, and creating the first owner are not described yet.
+- **Phone codes** can be used twice within their minute or so, and the keys behind them are not encrypted yet. Both must be closed before real data.
 - **Planned visits.** Changing or cancelling one is not described yet.

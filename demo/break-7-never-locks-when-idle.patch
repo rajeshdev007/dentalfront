@@ -1,0 +1,12 @@
+diff --git a/src/main/java/com/dentalfront/identity/DefaultRequestGuard.java b/src/main/java/com/dentalfront/identity/DefaultRequestGuard.java
+index ee29b7d..442e44e 100644
+--- a/src/main/java/com/dentalfront/identity/DefaultRequestGuard.java
++++ b/src/main/java/com/dentalfront/identity/DefaultRequestGuard.java
+@@ -28,7 +28,6 @@ public class DefaultRequestGuard implements RequestGuard {
+     public RequestContext check(String token, String permission) {
+         OffsetDateTime oldest = OffsetDateTime.now(clock).minus(IDLE_LIMIT);
+         RequestContext ctx = sessions.findActive(token)
+-                .filter(session -> session.lastUsedAt().isAfter(oldest))
+                 .orElseThrow(() -> new ProblemException(401, ErrorCodeDto.LOCKED, "Please sign in"))
+                 .ctx();
+         if (!permissions.allows(ctx.role(), permission)) {
