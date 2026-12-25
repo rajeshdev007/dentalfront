@@ -1,13 +1,13 @@
 diff --git a/src/main/java/com/dentalfront/patients/JdbiPatientRepository.java b/src/main/java/com/dentalfront/patients/JdbiPatientRepository.java
-index fd3ff91..a965f6a 100644
+index 55f3985..f7b33c9 100644
 --- a/src/main/java/com/dentalfront/patients/JdbiPatientRepository.java
 +++ b/src/main/java/com/dentalfront/patients/JdbiPatientRepository.java
-@@ -26,7 +26,7 @@ public class JdbiPatientRepository implements PatientRepository {
+@@ -24,7 +24,7 @@ public class JdbiPatientRepository implements PatientRepository {
      public void insert(RequestContext ctx, UUID patientId, NewPatient p) {
          jdbi.useHandle(h -> h.execute(
                  "INSERT INTO patient (practice_id, id, name, birth_date, first_service_date) VALUES (?, ?, ?, ?, ?)",
--                ctx.practiceId(), patientId, p.getName().strip(), p.getBirthDate(), p.getFirstServiceDate()));
-+                ctx.practiceId(), patientId, p.getName().strip(), p.getBirthDate(), null));
+-                ctx.practiceId(), patientId, p.name().strip(), p.birthDate(), p.firstServiceDate()));
++                ctx.practiceId(), patientId, p.name().strip(), p.birthDate(), null));
      }
  
      @Override

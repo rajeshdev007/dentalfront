@@ -1,7 +1,7 @@
-diff --git a/blueprint/class-diagram/dentalfront.puml b/blueprint/class-diagram/dentalfront.puml
-index 75592eb..5b5615b 100644
---- a/blueprint/class-diagram/dentalfront.puml
-+++ b/blueprint/class-diagram/dentalfront.puml
+diff --git a/blueprint/class-diagram/patients.puml b/blueprint/class-diagram/patients.puml
+index 333bdbf..9316c3d 100644
+--- a/blueprint/class-diagram/patients.puml
++++ b/blueprint/class-diagram/patients.puml
 @@ -7,7 +7,7 @@ left to right direction
  package patients {
    interface PatientsApi <<openapi>>

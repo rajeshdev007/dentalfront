@@ -1,0 +1,12 @@
+diff --git a/src/main/java/com/dentalfront/patients/DefaultPatientService.java b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+index 95d2776..4e63048 100644
+--- a/src/main/java/com/dentalfront/patients/DefaultPatientService.java
++++ b/src/main/java/com/dentalfront/patients/DefaultPatientService.java
+@@ -5,6 +5,7 @@ import com.dentalfront.generated.model.ErrorCodeDto;
+ import com.dentalfront.platform.ProblemException;
+ import com.dentalfront.platform.RequestContext;
+ import com.dentalfront.platform.Transactions;
++import com.dentalfront.generated.model.NewPatientDto;
+ import java.util.UUID;
+ 
+ /** Follows blueprint/use-cases/add-patient.md. */

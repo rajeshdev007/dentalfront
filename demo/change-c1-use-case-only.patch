@@ -1,8 +1,18 @@
+diff --git a/blueprint/openapi/dentalfront.yaml b/blueprint/openapi/dentalfront.yaml
+index 917e9a0..ee95745 100644
+--- a/blueprint/openapi/dentalfront.yaml
++++ b/blueprint/openapi/dentalfront.yaml
+@@ -83,4 +83,5 @@ components:
+         - INVALID_PATIENT
+         - INVALID_REQUEST
+         - LOCKED
++        - MEMBER_NUMBER_MISSING
+         - POSSIBLE_DUPLICATE
 diff --git a/blueprint/use-cases/add-patient.md b/blueprint/use-cases/add-patient.md
-index c9147df..e869449 100644
+index ffe1ec6..d581872 100644
 --- a/blueprint/use-cases/add-patient.md
 +++ b/blueprint/use-cases/add-patient.md
-@@ -22,6 +22,14 @@ The hygienist or assistant adds a patient who lives in a nursing home, so the pati
+@@ -22,6 +22,14 @@ The hygienist or assistant adds a patient who lives in a nursing home, so the pa
    - THEN the answer is 422 INVALID_REQUEST
    - AND the practice has 0 patients
  
