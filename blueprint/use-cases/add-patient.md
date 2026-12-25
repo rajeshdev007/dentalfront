@@ -4,8 +4,9 @@
 
 The hygienist or assistant adds a patient who lives in a nursing home, so the patient can be picked for a visit. The app keeps the nursing home, the date they moved in and who pays. It must not create duplicates or mix the records of different practices.
 
-**Who:** any signed-in user of the practice
-**Starts when:** the user fills in the "New patient" screen
+**Who:** any signed-in user of the practice  
+**Permission:** PATIENT_EDIT  
+**Starts when:** the user fills in the "New patient" screen  
 **Ends when:** the patient is on the nursing home's list, or the user is told what to fix
 
 ### Rule: Every detail is saved

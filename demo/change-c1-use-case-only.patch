@@ -1,13 +1,12 @@
 diff --git a/blueprint/openapi/dentalfront.yaml b/blueprint/openapi/dentalfront.yaml
-index 917e9a0..ee95745 100644
 --- a/blueprint/openapi/dentalfront.yaml
 +++ b/blueprint/openapi/dentalfront.yaml
-@@ -83,4 +83,5 @@ components:
-         - INVALID_PATIENT
-         - INVALID_REQUEST
+@@ -341,4 +341,5 @@
          - LOCKED
 +        - MEMBER_NUMBER_MISSING
+         - NOT_ALLOWED
          - POSSIBLE_DUPLICATE
+         - SIGN_IN_FAILED
 diff --git a/blueprint/use-cases/add-patient.md b/blueprint/use-cases/add-patient.md
 index ffe1ec6..d581872 100644
 --- a/blueprint/use-cases/add-patient.md

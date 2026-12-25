@@ -7,6 +7,7 @@ A service for a dental hygiene practice. The blueprint decides what the code doe
       openapi/         endpoints and data fields
       class-diagram/   one file per module: interfaces, their implementations and internal data
       pictures/        the diagrams as pictures, redrawn by the build
+      permissions.yaml who may do what; the app reads it when it starts
       RULES.md         how the blueprint is turned into code; edit it to change that
     src/main/          the implementations, written by Claude
     src/test/          runs every scenario and compares the calls with the diagrams
@@ -21,4 +22,4 @@ Needs Java 17 and Maven.
 
 ## Not here yet
 
-Real sign-in (a fixed token stands in), PostgreSQL (an in-memory database stands in) and screens. Made-up patients only.
+A first owner to sign in with, PostgreSQL (an in-memory database stands in) and screens. Made-up patients only.

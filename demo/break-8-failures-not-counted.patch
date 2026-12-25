@@ -1,0 +1,12 @@
+diff --git a/src/main/java/com/dentalfront/identity/DefaultSessionService.java b/src/main/java/com/dentalfront/identity/DefaultSessionService.java
+index 597d2cd..dc27ae8 100644
+--- a/src/main/java/com/dentalfront/identity/DefaultSessionService.java
++++ b/src/main/java/com/dentalfront/identity/DefaultSessionService.java
+@@ -78,7 +78,6 @@ public class DefaultSessionService implements SessionService {
+ 
+     private void recordFailure(UUID practiceId, String email, String event) {
+         transactions.inOne(() -> {
+-            users.countFailure(email);
+             audit.recordSignIn(practiceId, email, event);
+             return null;
+         });

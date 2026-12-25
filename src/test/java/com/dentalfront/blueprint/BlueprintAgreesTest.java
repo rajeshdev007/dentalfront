@@ -11,7 +11,9 @@ import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,6 +25,9 @@ class BlueprintAgreesTest {
     static final Path USE_CASES = Path.of("blueprint/use-cases");
     static final Path API = Path.of("blueprint/openapi/dentalfront.yaml");
     static final Path CLASSES = Path.of("blueprint/class-diagram");
+    static final Path PERMISSIONS = Path.of("blueprint/permissions.yaml");
+    /** The exceptions that rule 21 names. */
+    private static final Set<String> BEFORE_THE_PRACTICE_IS_KNOWN = Set.of("JdbiUserRepository.java", "JdbiSessionRepository.java");
 
     private final ClassDiagram classes = new ClassDiagram(CLASSES);
     private final JsonNode api = new ObjectMapper(new YAMLFactory()).readTree(API.toFile());
@@ -34,16 +39,44 @@ class BlueprintAgreesTest {
     void everyEndpointHasAUseCase() throws IOException {
         Set<String> spec = new TreeSet<>();
         api.path("paths").fields().forEachRemaining(path -> path.getValue().fieldNames()
-                .forEachRemaining(method -> spec.add(method.toUpperCase() + " " + path.getKey())));
+                .forEachRemaining(key -> {
+                    if (!key.equals("parameters")) {
+                        spec.add(key.toUpperCase() + " " + path.getKey());
+                    }
+                }));
         Set<String> drawn = new TreeSet<>();
         UseCase.readAll(USE_CASES).forEach(u -> drawn.addAll(u.requests));
+        drawn.remove("ANY /v1/**"); // stands for every request that needs a sign-in
         assertEquals(spec, drawn, "Endpoints in the API spec, then in the sequence diagrams");
+    }
+
+    @Test
+    void everyRequestSaysWhoMayMakeIt() throws IOException {
+        JsonNode listed = new ObjectMapper(new YAMLFactory()).readTree(PERMISSIONS.toFile());
+        Map<String, String> operations = new TreeMap<>();
+        api.path("paths").fields().forEachRemaining(path -> path.getValue().fields().forEachRemaining(method -> {
+            if (!method.getKey().equals("parameters")) {
+                operations.put(method.getKey().toUpperCase() + " " + path.getKey(), method.getValue().path("operationId").asText());
+            }
+        }));
+        Set<String> requests = new TreeSet<>();
+        listed.path("requests").fieldNames().forEachRemaining(requests::add);
+        assertEquals(new TreeSet<>(operations.values()), requests, "Requests in the API spec, then in permissions.yaml");
+        Set<String> known = new TreeSet<>(Set.of("PUBLIC", "SIGNED_IN"));
+        listed.path("roles").fieldNames().forEachRemaining(known::add);
+        listed.path("requests").forEach(needed -> assertTrue(known.contains(needed.asText()), needed + " is not a permission"));
+        for (UseCase useCase : UseCase.readAll(USE_CASES)) {
+            Set<String> needed = new TreeSet<>();
+            useCase.requests.stream().filter(operations::containsKey)
+                    .forEach(request -> needed.add(listed.path("requests").path(operations.get(request)).asText()));
+            assertEquals(needed, new TreeSet<>(useCase.permissions), "What permissions.yaml says, then the Permission line of " + useCase.name);
+        }
     }
 
     @Test
     void everyRequestFieldIsInAScenario() throws IOException {
         String scenarios = UseCase.readAll(USE_CASES).stream().flatMap(u -> u.scenarios.values().stream())
-                .flatMap(java.util.List::stream).collect(Collectors.joining("\n"));
+                .flatMap(java.util.List::stream).map(UseCase.Sentence::words).collect(Collectors.joining("\n"));
         Set<String> missing = new TreeSet<>();
         for (JsonNode ref : api.findValues("requestBody")) {
             String schema = ref.at("/content/application~1json/schema/$ref").asText();
@@ -115,7 +148,7 @@ class BlueprintAgreesTest {
     void everyDatabaseStatementNamesThePractice() throws IOException {
         Set<String> unsafe = new TreeSet<>();
         try (var files = Files.walk(Path.of("src/main/java"))) {
-            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java") && !BEFORE_THE_PRACTICE_IS_KNOWN.contains(f.getFileName().toString())).toList()) {
                 Matcher sql = Pattern.compile("\"(?:SELECT|INSERT|UPDATE|DELETE) (?:[^\"]|\"\\s*\\+\\s*\")*\"")
                         .matcher(Files.readString(file));
                 while (sql.find()) {

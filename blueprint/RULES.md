@@ -43,7 +43,7 @@ Edit this file to change how code is written. Rules marked **build** fail the bu
 18. A resource only translates API data to internal data, calls its service, and translates the answer back. It holds no other logic. (review)
 19. A refusal is a `ProblemException` with the status in the diagram and a code from the `ErrorCode` list in the API spec. That list holds exactly the codes the diagrams use. (build)
 20. Everything a use case saves is in one transaction, with the audit entry last. (build, when drawn that way)
-21. Every database statement names `practice_id`, taken from `ctx` and never from the request. (build for the first part)
+21. Every database statement names `practice_id`, taken from `ctx` and never from the request. The exceptions are `JdbiUserRepository` and `JdbiSessionRepository`, which find a person by email, link or session before the practice is known. (build for the first part)
 22. No patient details in logs, error messages or web addresses. (review)
 23. No new library without approval. (review)
 
@@ -53,6 +53,16 @@ Edit this file to change how code is written. Rules marked **build** fail the bu
 25. API data classes are used only in resources. Services and repositories use internal data. The one exception is `ErrorCodeDto`, so that the list of codes exists once. (build)
 26. A list of values that exists on both sides, such as `Payer`, has the same values. (build)
 27. An optional value in a record may be null. Say so in the use case when it matters. (review)
+
+## Reading the diagrams
+
+28. `ANY /v1/**` stands for every request that needs a sign-in. Its steps are not repeated in the other diagrams. (build)
+29. Calls inside another module's service are drawn in that module's own use case, not repeated. (review)
+30. A request that does not fit the API spec is refused with 422 `INVALID_REQUEST` before the use case begins, even where the diagram does not draw it. (review)
+31. A module uses another module only through its service, never through its repository. (review)
+32. What each request needs is in `permissions.yaml`, and the use case's Permission line says the same. (build)
+33. In a scenario, steps after GIVEN prepare, steps after WHEN are what the diagram must match, and steps after THEN check. Unless it says otherwise, the hygienist is signed in. (build)
+34. Small tools that no use case names, such as password hashing, live in `platform`. (review)
 
 ## What stays free
 

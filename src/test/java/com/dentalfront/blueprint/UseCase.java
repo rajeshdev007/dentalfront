@@ -25,13 +25,19 @@ final class UseCase {
     private static final Pattern FOR_READER = Pattern.compile("(@startuml|@enduml|!include|title |participant |box |end box).*");
 
     final String name;
-    final Map<String, List<String>> scenarios = new LinkedHashMap<>();
+    final Map<String, List<Sentence>> scenarios = new LinkedHashMap<>();
+    /** The permissions named in the description, or PUBLIC or SIGNED_IN. */
+    final Set<String> permissions = new HashSet<>();
     /** Route name (its branch labels) to its steps. */
     final Map<String, List<String>> routes = new LinkedHashMap<>();
     /** Web requests, such as "POST /v1/patients". */
     final Set<String> requests = new HashSet<>();
     /** Calls as written, such as "PatientService.register(ctx, newPatient)". */
     final Set<String> calls = new HashSet<>();
+
+    /** One step of a scenario. An AND belongs to the GIVEN, WHEN or THEN above it. */
+    record Sentence(String phase, String words) {
+    }
 
     private final Set<String> actors = new HashSet<>();
     private final List<String> lines = new ArrayList<>();
@@ -67,7 +73,8 @@ final class UseCase {
 
     private void readScenarios(String description) {
         String rule = null;
-        List<String> steps = null;
+        List<Sentence> steps = null;
+        String phase = null;
         for (String raw : description.split("\n")) {
             String line = raw.strip();
             Matcher m;
@@ -79,11 +86,21 @@ final class UseCase {
                 steps = null;
             } else if ((m = SCENARIO.matcher(line)).matches()) {
                 steps = new ArrayList<>();
+                phase = null;
                 if (scenarios.put(m.group(1), steps) != null) {
                     throw problem("two scenarios are called " + m.group(1));
                 }
             } else if (steps != null && (m = STEP.matcher(line)).matches()) {
-                steps.add(m.group(2));
+                phase = m.group(1).equals("AND") ? phase : m.group(1);
+                if (phase == null) {
+                    throw problem("a scenario starts with AND: " + line);
+                }
+                steps.add(new Sentence(phase, m.group(2)));
+            } else if (line.startsWith("**Permission:**")) {
+                Matcher name = Pattern.compile("[A-Z]+(?:_[A-Z]+)*(?![a-z])").matcher(line.substring(15));
+                while (name.find()) {
+                    permissions.add(name.group());
+                }
             } else if (line.startsWith("- ") || line.startsWith("#### ")) {
                 throw problem("cannot read \"" + line + "\"");
             }

@@ -25,8 +25,199 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
         '409':
           description: The patient may already exist
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/sessions:
+    post:
+      tags: [Sessions]
+      operationId: startSignIn
+      summary: Check the email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignIn' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/sessions/current/code:
+    put:
+      tags: [Sessions]
+      operationId: confirmCode
+      summary: Check the 6-digit code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignInCode' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/sessions/current:
+    delete:
+      tags: [Sessions]
+      operationId: signOut
+      summary: End the session on this device
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/users:
+    post:
+      tags: [Users]
+      operationId: inviteUser
+      summary: Give a person their own login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewUser' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invitation' }
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: The role does not allow this
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/invitations/lookup:
+    post:
+      tags: [Invitations]
+      operationId: openInvitation
+      summary: Show the phone code setup for a link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Invitation' }
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodeSetup' }
+        '410':
+          description: No longer valid
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Something in the request must be fixed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: The request failed and nothing was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/invitations/acceptance:
+    put:
+      tags: [Invitations]
+      operationId: acceptInvitation
+      summary: Set the password and first code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvitationAcceptance' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '410':
+          description: No longer valid
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Problem' }
@@ -75,12 +266,79 @@ components:
       properties:
         code: { $ref: '#/components/schemas/ErrorCode' }
         message: { type: string }
+    SignIn:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, maxLength: 200 }
+        password: { type: string, maxLength: 200 }
+    SignInCode:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, maxLength: 20 }
+    Session:
+      type: object
+      description: The name and role are given once the code was right
+      required: [state]
+      properties:
+        state: { $ref: '#/components/schemas/SessionState' }
+        name: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+    SessionState:
+      type: string
+      enum: [CODE_NEEDED, ACTIVE, ENDED]
+    Role:
+      type: string
+      enum: [OWNER, HYGIENIST, ASSISTANT]
+    NewUser:
+      type: object
+      required: [name, email, role]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        email: { type: string, format: email, maxLength: 200 }
+        role: { $ref: '#/components/schemas/Role' }
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+    Invitation:
+      type: object
+      required: [link]
+      properties:
+        link:
+          type: string
+          maxLength: 200
+          description: The secret part of the link. The web app puts it after the "#" of its own address, so it never reaches a server log.
+    CodeSetup:
+      type: object
+      required: [email, setupKey]
+      properties:
+        email: { type: string }
+        setupKey: { type: string, description: The key the phone app needs. The web app shows it as a QR code. }
+    InvitationAcceptance:
+      type: object
+      required: [link, password, code]
+      properties:
+        link: { type: string, maxLength: 200 }
+        password: { type: string, maxLength: 200 }
+        code: { type: string, maxLength: 20 }
     ErrorCode:
       type: string
       description: Every refusal uses one of these codes
       enum:
+        - CODE_FAILED
+        - EMAIL_IN_USE
         - FAILED
         - INVALID_PATIENT
         - INVALID_REQUEST
+        - INVALID_SETUP
+        - INVITATION_GONE
         - LOCKED
+        - NOT_ALLOWED
         - POSSIBLE_DUPLICATE
+        - SIGN_IN_FAILED

@@ -22,6 +22,13 @@ final class Contract {
         root = new ObjectMapper(new YAMLFactory()).readTree(file.toFile());
     }
 
+    /** The operationId, which is also the name of the Java method. */
+    String operation(String method, String path) {
+        String id = root.path("paths").path(path).path(method.toLowerCase()).path("operationId").asText();
+        assertTrue(!id.isEmpty(), "The contract has no " + method + " " + path);
+        return id;
+    }
+
     void check(String method, String path, int status, String body) throws Exception {
         JsonNode answer = root.path("paths").path(path).path(method.toLowerCase()).path("responses").path("" + status);
         assertTrue(answer.isObject(), "The contract has no " + status + " answer for " + method + " " + path);

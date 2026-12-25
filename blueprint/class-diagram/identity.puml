@@ -1,0 +1,131 @@
+@startuml classes-identity
+!include ../_style.puml
+!pragma layout smetana
+title Sign-in and users
+left to right direction
+
+package identity {
+  interface SessionsApi <<openapi>>
+  interface UsersApi <<openapi>>
+  interface InvitationsApi <<openapi>>
+  interface RequestGuard {
+    check(token: String, permission: String): RequestContext
+  }
+  interface SessionService {
+    start(email: String, password: String): Session
+    confirm(token: String, code: String): Session
+    end(ctx: RequestContext, token: String): Session
+  }
+  interface UserService {
+    invite(ctx: RequestContext, newUser: NewUser): String
+    openInvitation(link: String): CodeSetup
+    accept(acceptance: InvitationAcceptance): User
+  }
+  interface SessionRepository {
+    findActive(token: String): Optional<ActiveSession>
+    touch(token: String): void
+    insertPending(userId: UUID, token: String): void
+    findPending(token: String): Optional<PendingSession>
+    activate(token: String): void
+    end(token: String): void
+  }
+  interface UserRepository {
+    findByEmail(email: String): Optional<StoredUser>
+    countFailure(email: String): void
+    clearFailures(email: String): void
+    insertInvited(ctx: RequestContext, userId: UUID, newUser: NewUser, linkHash: String, codeSecret: String): void
+    findInvited(linkHash: String): Optional<StoredUser>
+    activate(userId: UUID, passwordHash: String): void
+  }
+  class SessionResource
+  class UserResource
+  class InvitationResource
+  class DefaultRequestGuard
+  class DefaultSessionService
+  class DefaultUserService
+  class JdbiSessionRepository
+  class JdbiUserRepository
+  enum Role {
+    OWNER
+    HYGIENIST
+    ASSISTANT
+  }
+  enum SessionState {
+    CODE_NEEDED
+    ACTIVE
+    ENDED
+  }
+  class NewUser <<record>> {
+    name: String
+    email: String
+    role: Role
+  }
+  class User <<record>> {
+    id: UUID
+    name: String
+    email: String
+    role: Role
+  }
+  class CodeSetup <<record>> {
+    email: String
+    setupKey: String
+  }
+  class InvitationAcceptance <<record>> {
+    link: String
+    password: String
+    code: String
+  }
+  class Session <<record>> {
+    state: SessionState
+    name: String
+    role: Role
+    token: String
+  }
+  class StoredUser <<record>> {
+    id: UUID
+    practiceId: UUID
+    name: String
+    email: String
+    role: Role
+    passwordHash: String
+    codeSecret: String
+    lockedUntil: OffsetDateTime
+    invitedAt: OffsetDateTime
+  }
+  class PendingSession <<record>> {
+    practiceId: UUID
+    email: String
+    name: String
+    role: Role
+    codeSecret: String
+    lockedUntil: OffsetDateTime
+    startedAt: OffsetDateTime
+  }
+  class ActiveSession <<record>> {
+    ctx: RequestContext
+    lastUsedAt: OffsetDateTime
+  }
+}
+
+SessionsApi <|.. SessionResource
+UsersApi <|.. UserResource
+InvitationsApi <|.. InvitationResource
+RequestGuard <|.. DefaultRequestGuard
+SessionService <|.. DefaultSessionService
+UserService <|.. DefaultUserService
+SessionRepository <|.. JdbiSessionRepository
+UserRepository <|.. JdbiUserRepository
+
+SessionResource --> SessionService
+UserResource --> UserService
+InvitationResource --> UserService
+DefaultRequestGuard --> SessionRepository
+DefaultRequestGuard --> AuditLog
+DefaultSessionService --> UserRepository
+DefaultSessionService --> AuditLog
+DefaultSessionService --> SessionRepository
+DefaultSessionService --> Transactions
+DefaultUserService --> UserRepository
+DefaultUserService --> AuditLog
+DefaultUserService --> Transactions
+@enduml

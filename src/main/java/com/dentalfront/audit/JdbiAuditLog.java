@@ -21,4 +21,10 @@ public class JdbiAuditLog implements AuditLog {
                 "INSERT INTO audit_entry (id, practice_id, user_id, event, subject_id, at) VALUES (?, ?, ?, ?, ?, ?)",
                 UUID.randomUUID(), ctx.practiceId(), ctx.userId(), event, subjectId, OffsetDateTime.now(clock)));
     }
+
+    @Override
+    public void recordSignIn(UUID practiceId, String email, String event) {
+        jdbi.useHandle(h -> h.execute("INSERT INTO sign_in_entry (id, practice_id, email, event, at) VALUES (?, ?, LOWER(?), ?, ?)",
+                UUID.randomUUID(), practiceId, email, event, OffsetDateTime.now(clock)));
+    }
 }

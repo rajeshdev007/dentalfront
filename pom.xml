@@ -30,6 +30,11 @@
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
   </dependencies>
   <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <!-- The app reads who may do what straight from the blueprint. -->
+      <resource><directory>blueprint</directory><includes><include>permissions.yaml</include></includes></resource>
+    </resources>
     <plugins>
       <!-- Generates the API interfaces and data classes from the contract, on every build. -->
       <plugin>

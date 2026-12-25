@@ -12,6 +12,7 @@ package platform {
   class RequestContext <<record>> {
     userId: UUID
     practiceId: UUID
+    role: Role
   }
 }
 

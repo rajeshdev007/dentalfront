@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/dentalfront/identity/DefaultRequestGuard.java b/src/main/java/com/dentalfront/identity/DefaultRequestGuard.java
+index ee29b7d..2efe448 100644
+--- a/src/main/java/com/dentalfront/identity/DefaultRequestGuard.java
++++ b/src/main/java/com/dentalfront/identity/DefaultRequestGuard.java
+@@ -31,7 +31,7 @@ public class DefaultRequestGuard implements RequestGuard {
+                 .filter(session -> session.lastUsedAt().isAfter(oldest))
+                 .orElseThrow(() -> new ProblemException(401, ErrorCodeDto.LOCKED, "Please sign in"))
+                 .ctx();
+-        if (!permissions.allows(ctx.role(), permission)) {
++        if (ctx.role() == null) {
+             audit.record(ctx, "ACCESS_DENIED", ctx.userId());
+             throw new ProblemException(403, ErrorCodeDto.NOT_ALLOWED, "You don't have access to this");
+         }

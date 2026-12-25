@@ -1,0 +1,24 @@
+# Who may do what. The app reads this file when it starts, so changing it changes the app.
+#
+# Each permission, and the roles that have it.
+roles:
+  PATIENT_VIEW: [OWNER, HYGIENIST, ASSISTANT]    # see patients, visits, notes and forms
+  PATIENT_EDIT: [OWNER, HYGIENIST, ASSISTANT]    # add and change patients and locations
+  MEDICAL_EDIT: [OWNER, HYGIENIST, ASSISTANT]    # change the medical summary, add prescriptions
+  MEDICAL_REVIEW: [OWNER, HYGIENIST]             # confirm the medical summary was read
+  VISIT_EDIT: [OWNER, HYGIENIST, ASSISTANT]      # plan visits, mark patients
+  NOTE_DRAFT: [OWNER, HYGIENIST, ASSISTANT]      # write draft notes
+  NOTE_SIGN: [OWNER, HYGIENIST]                  # sign and correct notes
+  FORM_EDIT: [OWNER, HYGIENIST, ASSISTANT]       # add photos and forms
+  USER_MANAGE: [OWNER]                           # invite people
+
+# What each request needs, by its operationId in the API spec. Two values are not permissions:
+# PUBLIC needs no sign-in, and SIGNED_IN needs a sign-in with any role.
+requests:
+  startSignIn: PUBLIC
+  confirmCode: PUBLIC
+  signOut: SIGNED_IN
+  inviteUser: USER_MANAGE
+  openInvitation: PUBLIC
+  acceptInvitation: PUBLIC
+  addPatient: PATIENT_EDIT
