@@ -30,7 +30,10 @@ import com.dentalfront.platform.Permissions;
 import com.dentalfront.platform.ProblemMapper;
 import com.dentalfront.platform.SessionCookie;
 import com.dentalfront.platform.Transactions;
+import io.dropwizard.configuration.EnvironmentVariableSubstitutor;
+import io.dropwizard.configuration.SubstitutingSourceProvider;
 import io.dropwizard.core.Application;
+import io.dropwizard.core.setup.Bootstrap;
 import io.dropwizard.core.setup.Environment;
 import io.dropwizard.jdbi3.JdbiFactory;
 import java.io.IOException;
@@ -43,6 +46,13 @@ import org.jdbi.v3.core.Jdbi;
 public class App extends Application<AppConfiguration> {
     public static void main(String[] args) throws Exception {
         new App().run(args);
+    }
+
+    /** Lets a configuration file name its passwords as ${NAME}, so that they are never written in it. */
+    @Override
+    public void initialize(Bootstrap<AppConfiguration> bootstrap) {
+        bootstrap.setConfigurationSourceProvider(new SubstitutingSourceProvider(
+                bootstrap.getConfigurationSourceProvider(), new EnvironmentVariableSubstitutor()));
     }
 
     @Override
